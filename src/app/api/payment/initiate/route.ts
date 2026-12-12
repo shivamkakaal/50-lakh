@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { supabase, isSupabaseConfigured } from '@/lib/supabase';
+import { isSupabaseConfigured } from '@/lib/supabase';
+import { getSupabaseAdmin } from '@/lib/supabase-admin';
 import { StandardCheckoutClient, Env, StandardCheckoutPayRequest } from '@phonepe-pg/pg-sdk-node';
 
 const CLIENT_ID = process.env.PHONEPE_CLIENT_ID || process.env.PHONEPE_MERCHANT_ID!;
@@ -33,11 +34,12 @@ export async function POST(req: Request) {
     // Never block PhonePe payment if Supabase is temporarily unreachable or unseeded
     if (isSupabaseConfigured) {
       try {
+        const db = getSupabaseAdmin();
         let resolvedLevelId: string | null =
           levelId && levelId !== 'mock-level-1' ? levelId : null;
 
         if (!resolvedLevelId) {
-          const { data: activeLevel } = await supabase
+          const { data: activeLevel } = await db
             .from('levels')
             .select('id')
             .eq('status', 'active')
@@ -47,7 +49,7 @@ export async function POST(req: Request) {
           resolvedLevelId = activeLevel?.id || null;
         }
 
-        const { error: dbError } = await supabase.from('donations').insert([{
+        const { error: dbError } = await db.from('donations').insert([{
           amount,
           name: donorName || 'Anonymous',
           profession: profession || null,

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { supabase, isSupabaseConfigured } from '@/lib/supabase';
+import { isSupabaseConfigured } from '@/lib/supabase';
+import { getSupabaseAdmin } from '@/lib/supabase-admin';
 import { StandardCheckoutClient, Env } from '@phonepe-pg/pg-sdk-node';
 
 const CLIENT_ID = process.env.PHONEPE_CLIENT_ID || process.env.PHONEPE_MERCHANT_ID!;
@@ -52,7 +53,8 @@ async function handleCallback(req: Request) {
 
       if (isSupabaseConfigured) {
         try {
-          const { data: donation } = await supabase
+          const db = getSupabaseAdmin();
+          const { data: donation } = await db
             .from('donations')
             .select('amount')
             .eq('upi_transaction_id', merchantOrderId)
@@ -62,7 +64,7 @@ async function handleCallback(req: Request) {
             amount = Number(donation.amount);
           }
 
-          await supabase
+          await db
             .from('donations')
             .update({ state: 'success' })
             .eq('upi_transaction_id', merchantOrderId);
@@ -79,7 +81,8 @@ async function handleCallback(req: Request) {
 
     if (isSupabaseConfigured) {
       try {
-        await supabase
+        const db = getSupabaseAdmin();
+        await db
           .from('donations')
           .update({ state: 'failed' })
           .eq('upi_transaction_id', merchantOrderId);
