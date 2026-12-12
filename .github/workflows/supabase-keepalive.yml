@@ -12,7 +12,8 @@ jobs:
     steps:
       - name: Ping live app health endpoint (triggers Supabase query)
         run: |
-          curl -fsSL --retry 3 --max-time 20 "https://premiumstorekathua.shop/donation/api/health" || echo "Health endpoint not ready yet"
+          curl -fsSL --retry 3 --max-time 20 "https://mission-50-lakh.vercel.app/donation/api/health"
+          curl -fsSL --retry 2 --max-time 15 "https://www.premiumstorekathua.shop/donation/api/health" || true
       - name: Direct Supabase ping (optional if secrets configured)
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
