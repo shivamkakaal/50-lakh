@@ -55,50 +55,35 @@ export const LEVELS: Omit<Level, 'id' | 'collected_amount' | 'deadline' | 'statu
   { level_number: 17, name: 'Mission Complete', hindi_name: 'मिशन पूरा', target_amount: 5000000, phase: 'final', emotional_context: '₹50,00,000. Loan paid. Family free.' },
 ];
 
-// ─── Donation Buttons (PRD Section 7 + Rewards) ───
+// ─── Donation Buttons (Screen 1: ₹1 / ₹10 / ₹49 / ₹100 / ₹199) ───
 export const DONATION_BUTTONS: DonationButton[] = [
   {
     amount: 1,
-    reward: 'Leaderboard naam + dhanyavaad reel mein zikr',
-    message: 'Shuruaat yahin se hoti hai 🙏',
-  },
-  {
-    amount: 5,
-    reward: 'Leaderboard naam + dhanyavaad reel mein zikr',
-    message: 'Aap jaise log umeed zinda rakhte hain 💙',
+    reward: 'Naam leaderboard mein',
+    message: 'Shuruaat ₹1 se bhi hoti hai 🙏',
   },
   {
     amount: 10,
-    reward: 'Leaderboard naam + dhanyavaad reel mein zikr',
-    message: 'Ek meaningful kadam liya hai 🙏',
+    reward: 'Naam leaderboard mein',
+    message: 'Chhoti madad bhi bada sahara hai 🙏',
   },
   {
     amount: 49,
-    reward: 'Aapki dukaan/kaam ki Story promotion',
-    message: 'Aapke business ki Story promotion + dil se shukriya 🌟',
+    reward: 'Story promotion',
+    message: 'Aapki dukaan/kaam ki Story promotion 🌟',
     badge: 'most-popular',
   },
   {
     amount: 100,
-    label: 'Official Supporter 🙏',
-    reward: 'Leaderboard + Story promotion',
-    message: 'Aap ab Official Supporter ban gaye hain 🙏',
+    label: 'Official Supporter',
+    reward: 'Official Supporter badge',
+    message: 'Aap ab Official Supporter ban gaye 🙏',
     badge: 'recommended',
   },
   {
     amount: 199,
-    reward: 'Business ki poori Reel bana kar promotion',
-    message: 'Aapke business ki poori Reel promotion milegi 🎬',
-  },
-  {
-    amount: 500,
-    reward: 'Poori Reel promotion + special zikr',
-    message: 'Aap is mission ki backbone hain 💪',
-  },
-  {
-    amount: 1000,
-    reward: 'Reel promotion + top supporter spotlight',
-    message: 'Bahut bada sahara diya aapne ❤️',
+    reward: 'Reel promotion',
+    message: 'Aapke business ki poori Reel promotion 🎬',
   },
 ];
 
@@ -162,7 +147,7 @@ export const MOCK_CURRENT_LEVEL: Level = {
   name: 'Shuruaat',
   hindi_name: 'शुरुआत',
   target_amount: 100,
-  collected_amount: 0,
+  collected_amount: 30,
   deadline: LEVEL_1_DEADLINE,
   status: 'active',
   phase: 'trust',
@@ -170,13 +155,9 @@ export const MOCK_CURRENT_LEVEL: Level = {
 };
 
 export const MOCK_ACTIVITY_FEED = [
-  { id: '1', message: 'Rahul from Delhi donated ₹100', amount: 100, event_type: 'donation' as const, created_at: new Date(Date.now() - 2 * 60000).toISOString() },
-  { id: '2', message: 'Priya from Mumbai donated ₹500', amount: 500, event_type: 'donation' as const, created_at: new Date(Date.now() - 5 * 60000).toISOString() },
-  { id: '3', message: 'A supporter from Karnataka donated ₹50', amount: 50, event_type: 'donation' as const, created_at: new Date(Date.now() - 8 * 60000).toISOString() },
-  { id: '4', message: 'Amit from UP donated ₹1,000', amount: 1000, event_type: 'donation' as const, created_at: new Date(Date.now() - 15 * 60000).toISOString() },
-  { id: '5', message: 'Sneha from Chennai donated ₹200', amount: 200, event_type: 'donation' as const, created_at: new Date(Date.now() - 22 * 60000).toISOString() },
+  { id: '1', message: 'Aditya donated ₹30', amount: 30, event_type: 'donation' as const, created_at: new Date().toISOString() },
 ];
 
-export const MOCK_TOTAL_COLLECTED = 0;
-export const MOCK_TOTAL_SUPPORTERS = 0;
+export const MOCK_TOTAL_COLLECTED = 30;
+export const MOCK_TOTAL_SUPPORTERS = 1;
 export const MOCK_STREAK_DAY = 1;

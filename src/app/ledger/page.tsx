@@ -482,12 +482,12 @@ export default function LedgerPage() {
                         <span style={{ fontSize: '36px', display: 'block', marginBottom: '12px' }}>🙏</span>
                         <p style={{ fontSize: '16px', color: 'white', marginBottom: '16px', fontFamily: 'var(--font-display)' }}>
                           {donations.length === 0
-                            ? 'Abhi koi transaction nahi, pehle supporter bano'
+                            ? 'Abhi koi transaction nahi hai.'
                             : 'Is filter se koi transaction nahi mila.'}
                         </p>
                         {donations.length === 0 && (
                           <Link href="/#donate" className="btn btn-gold" style={{ fontSize: '14px', padding: '10px 22px' }}>
-                            Pehle Supporter Bano →
+                            Support Karein →
                           </Link>
                         )}
                       </td>
