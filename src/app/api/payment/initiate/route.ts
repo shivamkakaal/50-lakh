@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { StandardCheckoutClient, Env, StandardCheckoutPayRequest } from '@phonepe-pg/pg-sdk-node';
 
 const CLIENT_ID = process.env.PHONEPE_CLIENT_ID || process.env.PHONEPE_MERCHANT_ID!;
@@ -16,42 +16,54 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Invalid amount' }, { status: 400 });
     }
 
-    const merchantOrderId = `MT_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
-    const amountInPaise = amount * 100;
-
-    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || new URL(req.url).origin;
-    const redirectUrl = `${baseUrl}/donation/api/payment/callback?id=${merchantOrderId}`;
-
-    if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+    if (!CLIENT_ID || !CLIENT_SECRET) {
       return NextResponse.json(
-        { error: 'Supabase environment variables are missing on the server.' },
+        { error: 'PhonePe payment gateway credentials server par set nahi hain. Direct UPI QR se support karein.' },
         { status: 500 }
       );
     }
 
-    // 1. Insert pending donation record in Supabase
-    const { error: dbError } = await supabase.from('donations').insert([{
-      amount,
-      name: donorName || 'Anonymous',
-      profession: profession || null,
-      level_id: levelId,
-      upi_transaction_id: merchantOrderId,
-      message,
-      state: 'pending',
-      is_public: true
-    }]);
+    const merchantOrderId = `MT_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+    const amountInPaise = Math.round(Number(amount) * 100);
 
-    if (dbError) {
-      console.error('Database Error:', dbError);
-      const isFetchFail = dbError.message?.toLowerCase().includes('fetch failed');
-      return NextResponse.json(
-        {
-          error: isFetchFail
-            ? 'Database se connection nahi ho pa raha (Supabase project paused ya network blocked ho sakta hai). Kripya neeche Direct UPI QR / ID se support karein.'
-            : `Database Error: ${dbError.message}`,
-        },
-        { status: 500 }
-      );
+    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || new URL(req.url).origin;
+    const redirectUrl = `${baseUrl}/donation/api/payment/callback?id=${merchantOrderId}&amount=${amount}`;
+
+    // 1. Best-effort insert of pending donation record in Supabase
+    // Never block PhonePe payment if Supabase is temporarily unreachable or unseeded
+    if (isSupabaseConfigured) {
+      try {
+        let resolvedLevelId: string | null =
+          levelId && levelId !== 'mock-level-1' ? levelId : null;
+
+        if (!resolvedLevelId) {
+          const { data: activeLevel } = await supabase
+            .from('levels')
+            .select('id')
+            .eq('status', 'active')
+            .order('level_number', { ascending: true })
+            .limit(1)
+            .maybeSingle();
+          resolvedLevelId = activeLevel?.id || null;
+        }
+
+        const { error: dbError } = await supabase.from('donations').insert([{
+          amount,
+          name: donorName || 'Anonymous',
+          profession: profession || null,
+          level_id: resolvedLevelId,
+          upi_transaction_id: merchantOrderId,
+          message,
+          state: 'pending',
+          is_public: true,
+        }]);
+
+        if (dbError) {
+          console.warn('Supabase pending donation insert warning:', dbError.message);
+        }
+      } catch (dbErr) {
+        console.warn('Supabase unreachable during payment initiation, continuing to PhonePe:', dbErr);
+      }
     }
 
     // 2. Initialize PhonePe SDK Client
@@ -59,23 +71,22 @@ export async function POST(req: Request) {
 
     // 3. Create Checkout Request
     const request = StandardCheckoutPayRequest.builder()
-        .merchantOrderId(merchantOrderId)
-        .amount(amountInPaise)
-        .redirectUrl(redirectUrl)
-        .build();
-  
+      .merchantOrderId(merchantOrderId)
+      .amount(amountInPaise)
+      .redirectUrl(redirectUrl)
+      .build();
+
     // 4. Initiate Payment
     const response = await client.pay(request);
-    
+
     if (response.redirectUrl) {
-        return NextResponse.json({ redirectUrl: response.redirectUrl });
-    } else {
-        return NextResponse.json({ error: `PhonePe SDK Error: No redirect URL returned.` }, { status: 500 });
+      return NextResponse.json({ redirectUrl: response.redirectUrl });
     }
 
+    return NextResponse.json({ error: 'PhonePe SDK Error: No redirect URL returned.' }, { status: 500 });
   } catch (error: unknown) {
     console.error('Payment Initiation Error:', error);
     const errMsg = error instanceof Error ? error.message : JSON.stringify(error);
-    return NextResponse.json({ error: `Server Error: ${errMsg}` }, { status: 500 });
+    return NextResponse.json({ error: `Payment Error: ${errMsg}` }, { status: 500 });
   }
 }

@@ -54,7 +54,7 @@ export default function DonationWidget({ onDonationComplete: _onDonationComplete
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           amount: activeAmount,
-          levelId: levelId || 'a6bb1144-76d0-4378-ba92-4a9cea73b578',
+          levelId: levelId || null,
           message: requestShoutout ? message.trim() : 'Supporter',
           profession: requestShoutout ? profession.trim() : null,
           donorName: donorName.trim() || 'Anonymous',

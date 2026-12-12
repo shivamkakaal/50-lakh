@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { StandardCheckoutClient, Env } from '@phonepe-pg/pg-sdk-node';
 
 const CLIENT_ID = process.env.PHONEPE_CLIENT_ID || process.env.PHONEPE_MERCHANT_ID!;
@@ -22,13 +22,18 @@ async function handleCallback(req: Request) {
   try {
     const url = new URL(req.url);
     let merchantOrderId = url.searchParams.get('id');
+    const queryAmount = Number(url.searchParams.get('amount') || 0);
 
     // PhonePe might send POST data when redirecting via form POST
     if (!merchantOrderId && req.method === 'POST') {
-        try {
-            const formData = await req.formData();
-            merchantOrderId = formData.get('transactionId') as string || formData.get('merchantOrderId') as string;
-        } catch(e) {}
+      try {
+        const formData = await req.formData();
+        merchantOrderId =
+          (formData.get('transactionId') as string) ||
+          (formData.get('merchantOrderId') as string);
+      } catch {
+        // Ignore form parse error
+      }
     }
 
     if (!merchantOrderId) {
@@ -43,30 +48,47 @@ async function handleCallback(req: Request) {
     const state = statusResponse.state; // COMPLETED, FAILED, PENDING
 
     if (state === 'COMPLETED') {
-      // Fetch amount to pass back to frontend for the ThankYouModal
-      const { data: donation } = await supabase
-        .from('donations')
-        .select('amount')
-        .eq('upi_transaction_id', merchantOrderId)
-        .single();
-        
-      const amount = donation?.amount || 0;
+      let amount = queryAmount;
 
-      await supabase
-        .from('donations')
-        .update({ state: 'success' })
-        .eq('upi_transaction_id', merchantOrderId);
+      if (isSupabaseConfigured) {
+        try {
+          const { data: donation } = await supabase
+            .from('donations')
+            .select('amount')
+            .eq('upi_transaction_id', merchantOrderId)
+            .maybeSingle();
 
-      return NextResponse.redirect(`${baseUrl}/donation/?payment=success&amount=${amount}&txnId=${merchantOrderId}`, { status: 303 });
-    } else {
-      await supabase
-        .from('donations')
-        .update({ state: 'failed' })
-        .eq('upi_transaction_id', merchantOrderId);
+          if (donation?.amount) {
+            amount = Number(donation.amount);
+          }
 
-      return NextResponse.redirect(`${baseUrl}/donation/?payment=failed`, { status: 303 });
+          await supabase
+            .from('donations')
+            .update({ state: 'success' })
+            .eq('upi_transaction_id', merchantOrderId);
+        } catch (dbErr) {
+          console.warn('Supabase update warning on payment callback:', dbErr);
+        }
+      }
+
+      return NextResponse.redirect(
+        `${baseUrl}/donation/?payment=success&amount=${amount}&txnId=${merchantOrderId}`,
+        { status: 303 }
+      );
     }
 
+    if (isSupabaseConfigured) {
+      try {
+        await supabase
+          .from('donations')
+          .update({ state: 'failed' })
+          .eq('upi_transaction_id', merchantOrderId);
+      } catch {
+        // Non-blocking
+      }
+    }
+
+    return NextResponse.redirect(`${baseUrl}/donation/?payment=failed`, { status: 303 });
   } catch (error) {
     console.error('Payment Callback Error:', error);
     return NextResponse.redirect(`${baseUrl}/donation/?payment=error`, { status: 303 });
