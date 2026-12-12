@@ -1,10 +1,27 @@
 import HomeClient from '@/components/HomeClient';
 import { getSupabaseAdmin } from '@/lib/supabase-admin';
 import { isSupabaseConfigured } from '@/lib/supabase';
-import { LEVEL_1_DEADLINE, MOCK_CURRENT_LEVEL, MOCK_TOTAL_COLLECTED, MOCK_TOTAL_SUPPORTERS } from '@/lib/constants';
-import type { Level } from '@/lib/types';
+import {
+  LEVEL_1_DEADLINE,
+  MOCK_ACTIVITY_FEED,
+  MOCK_CURRENT_LEVEL,
+  MOCK_TOTAL_COLLECTED,
+  MOCK_TOTAL_SUPPORTERS,
+} from '@/lib/constants';
+import type { ActivityFeedItem, Level } from '@/lib/types';
+import type { WallSupporter } from '@/components/SidePanels';
 
 export const dynamic = 'force-dynamic';
+
+const FALLBACK_SUPPORTERS: WallSupporter[] = [
+  {
+    id: 'fallback-aditya',
+    name: 'Aditya',
+    amount: 30,
+    message: 'Direct UPI Support',
+    created_at: '2026-12-12T19:01:43.519Z',
+  },
+];
 
 async function loadServerData() {
   if (!isSupabaseConfigured) {
@@ -12,6 +29,8 @@ async function loadServerData() {
       level: MOCK_CURRENT_LEVEL,
       totalCollected: MOCK_TOTAL_COLLECTED,
       totalSupporters: MOCK_TOTAL_SUPPORTERS,
+      supporters: FALLBACK_SUPPORTERS,
+      feed: MOCK_ACTIVITY_FEED as ActivityFeedItem[],
     };
   }
 
@@ -20,7 +39,11 @@ async function loadServerData() {
 
     const queryPromise = Promise.all([
       db.from('levels').select('*').eq('status', 'active').order('level_number', { ascending: true }).limit(1).maybeSingle(),
-      db.from('donations').select('amount, state'),
+      db
+        .from('donations')
+        .select('id, name, amount, selfie_url, profession, message, state, is_public, created_at')
+        .order('created_at', { ascending: false }),
+      db.from('activity_feed').select('*').order('created_at', { ascending: false }).limit(8),
     ]);
 
     const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 2000));
@@ -31,10 +54,12 @@ async function loadServerData() {
         level: MOCK_CURRENT_LEVEL,
         totalCollected: MOCK_TOTAL_COLLECTED,
         totalSupporters: MOCK_TOTAL_SUPPORTERS,
+        supporters: FALLBACK_SUPPORTERS,
+        feed: MOCK_ACTIVITY_FEED as ActivityFeedItem[],
       };
     }
 
-    const [levelRes, donationsRes] = results;
+    const [levelRes, donationsRes, feedRes] = results;
 
     let level = (levelRes.data as Level | null) || MOCK_CURRENT_LEVEL;
     if (
@@ -49,10 +74,24 @@ async function loadServerData() {
     const totalCollected = successful.reduce((sum, d) => sum + Number(d.amount), 0);
     const totalSupporters = successful.length;
 
+    const supporters: WallSupporter[] = successful
+      .filter((d) => d.is_public !== false)
+      .map((d) => ({
+        id: d.id,
+        name: d.name,
+        amount: Number(d.amount),
+        selfie_url: d.selfie_url,
+        profession: d.profession,
+        message: d.message,
+        created_at: d.created_at,
+      }));
+
     return {
       level,
       totalCollected,
       totalSupporters,
+      supporters: supporters.length > 0 ? supporters : FALLBACK_SUPPORTERS,
+      feed: (feedRes.data as ActivityFeedItem[]) || [],
     };
   } catch (err) {
     console.error('SSR data fetch fallback:', err);
@@ -60,6 +99,8 @@ async function loadServerData() {
       level: MOCK_CURRENT_LEVEL,
       totalCollected: MOCK_TOTAL_COLLECTED,
       totalSupporters: MOCK_TOTAL_SUPPORTERS,
+      supporters: FALLBACK_SUPPORTERS,
+      feed: MOCK_ACTIVITY_FEED as ActivityFeedItem[],
     };
   }
 }
@@ -72,6 +113,8 @@ export default async function Home() {
       initialLevel={data.level}
       initialTotalCollected={data.totalCollected}
       initialTotalSupporters={data.totalSupporters}
+      initialSupporters={data.supporters}
+      initialFeed={data.feed}
     />
   );
 }

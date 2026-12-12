@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { WallOfSupportCard, type WallSupporter } from './SidePanels';
 import {
   LEVELS,
   CREATOR_NAME,
@@ -17,6 +18,7 @@ interface ScreenTwoDetailsProps {
   currentLevel: Level;
   totalCollected: number;
   totalSupporters: number;
+  supporters: WallSupporter[];
 }
 
 const REWARDS_LIST = [
@@ -32,6 +34,7 @@ export default function ScreenTwoDetails({
   currentLevel,
   totalCollected,
   totalSupporters,
+  supporters,
 }: ScreenTwoDetailsProps) {
   const shareUrl = 'https://www.premiumstorekathua.shop/donation';
   const whatsappShareUrl = `https://wa.me/?text=${encodeURIComponent(
@@ -213,6 +216,11 @@ export default function ScreenTwoDetails({
               );
             })}
           </div>
+        </div>
+
+        {/* Mobile Wall of Support (Desktop shows this in the Left Side Panel) */}
+        <div className="mobile-wall-only">
+          <WallOfSupportCard supporters={supporters} compact />
         </div>
 
         {/* 6. Public Ledger Link + Bottom Socials (@mission50lakhinr, @kathua_fresh, WhatsApp) */}

@@ -5,26 +5,38 @@ import { useSearchParams } from 'next/navigation';
 import ScreenOneDonate from '@/components/ScreenOneDonate';
 import ScreenTwoDetails from '@/components/ScreenTwoDetails';
 import StickyActionBar from '@/components/StickyActionBar';
+import AudioPlayer from '@/components/AudioPlayer';
 import ThankYouModal from '@/components/ThankYouModal';
+import {
+  LeftWallSidebar,
+  RightInterestingSidebar,
+  type WallSupporter,
+} from '@/components/SidePanels';
 import { supabase, fetchCurrentLevel } from '@/lib/supabase';
 import { LEVEL_1_DEADLINE } from '@/lib/constants';
-import type { Level } from '@/lib/types';
+import type { ActivityFeedItem, Level } from '@/lib/types';
 
 interface HomeClientProps {
   initialLevel: Level;
   initialTotalCollected: number;
   initialTotalSupporters: number;
+  initialSupporters: WallSupporter[];
+  initialFeed: ActivityFeedItem[];
 }
 
 function HomeContent({
   initialLevel,
   initialTotalCollected,
   initialTotalSupporters,
+  initialSupporters,
+  initialFeed,
 }: HomeClientProps) {
   const searchParams = useSearchParams();
   const [totalCollected, setTotalCollected] = useState(initialTotalCollected);
   const [totalSupporters, setTotalSupporters] = useState(initialTotalSupporters);
   const [currentLevel, setCurrentLevel] = useState<Level>(initialLevel);
+  const [supporters, setSupporters] = useState<WallSupporter[]>(initialSupporters);
+  const [feed, setFeed] = useState<ActivityFeedItem[]>(initialFeed);
   const [showThankYou, setShowThankYou] = useState(false);
   const [lastDonation, setLastDonation] = useState(0);
   const [lastTxnId, setLastTxnId] = useState<string | undefined>(undefined);
@@ -33,27 +45,33 @@ function HomeContent({
     const channel = supabase
       .channel('public_updates')
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'donations' }, (payload) => {
-        const newDonation = payload.new as { state?: string; amount: number };
-        if (newDonation.state === 'success') {
-          setTotalCollected((prev) => prev + Number(newDonation.amount));
+        const d = payload.new as WallSupporter & { state?: string };
+        if (d.state === 'success') {
+          setTotalCollected((prev) => prev + Number(d.amount));
           setTotalSupporters((prev) => prev + 1);
           setCurrentLevel((prev) => ({
             ...prev,
-            collected_amount: Number(prev.collected_amount) + Number(newDonation.amount),
+            collected_amount: Number(prev.collected_amount) + Number(d.amount),
           }));
+          setSupporters((prev) => (prev.some((x) => x.id === d.id) ? prev : [d, ...prev]));
         }
       })
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'donations' }, (payload) => {
-        const updated = payload.new as { state?: string; amount: number };
+        const d = payload.new as WallSupporter & { state?: string };
         const oldRow = payload.old as { state?: string };
-        if (updated.state === 'success' && oldRow?.state !== 'success') {
-          setTotalCollected((prev) => prev + Number(updated.amount));
+        if (d.state === 'success' && oldRow?.state !== 'success') {
+          setTotalCollected((prev) => prev + Number(d.amount));
           setTotalSupporters((prev) => prev + 1);
           setCurrentLevel((prev) => ({
             ...prev,
-            collected_amount: Number(prev.collected_amount) + Number(updated.amount),
+            collected_amount: Number(prev.collected_amount) + Number(d.amount),
           }));
+          setSupporters((prev) => (prev.some((x) => x.id === d.id) ? prev : [d, ...prev]));
         }
+      })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'activity_feed' }, (payload) => {
+        const newFeedItem = payload.new as ActivityFeedItem;
+        setFeed((prev) => [newFeedItem, ...prev].slice(0, 8));
       })
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'levels' }, async () => {
         const updatedLevel = await fetchCurrentLevel();
@@ -101,16 +119,36 @@ function HomeContent({
 
   return (
     <main>
-      <ScreenOneDonate
-        totalCollected={totalCollected}
-        totalSupporters={totalSupporters}
-        level={currentLevel}
-      />
-      <ScreenTwoDetails
-        currentLevel={currentLevel}
-        totalCollected={totalCollected}
-        totalSupporters={totalSupporters}
-      />
+      <div className="page-shell">
+        <aside className="side-panel-col">
+          <LeftWallSidebar supporters={supporters} />
+        </aside>
+
+        <div style={{ minWidth: 0 }}>
+          <ScreenOneDonate
+            totalCollected={totalCollected}
+            totalSupporters={totalSupporters}
+            level={currentLevel}
+          />
+          <ScreenTwoDetails
+            currentLevel={currentLevel}
+            totalCollected={totalCollected}
+            totalSupporters={totalSupporters}
+            supporters={supporters}
+          />
+        </div>
+
+        <aside className="side-panel-col">
+          <RightInterestingSidebar
+            supporters={supporters}
+            feed={feed}
+            level={currentLevel}
+            totalCollected={totalCollected}
+          />
+        </aside>
+      </div>
+
+      <AudioPlayer />
       <StickyActionBar onDonateClick={scrollToDonate} />
 
       {showThankYou && (
