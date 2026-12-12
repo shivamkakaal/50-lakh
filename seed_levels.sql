@@ -2,7 +2,7 @@
 -- Run this in your Supabase SQL Editor
 
 INSERT INTO public.levels (level_number, name, hindi_name, target_amount, deadline, status, phase, emotional_context) VALUES
-(1, 'Shuruaat', 'शुरुआत', 100, NOW() + INTERVAL '1 day', 'active', 'trust', 'Pehla kadam. Shuruaat yahin se hoti hai.'),
+(1, 'Shuruaat', 'शुरुआत', 100, '2026-12-13T23:59:59+05:30', 'active', 'trust', 'Pehla kadam. Shuruaat yahin se hoti hai.'),
 (2, 'Pehli Umeed', 'पहली उम्मीद', 1000, NOW() + INTERVAL '2 days', 'locked', 'trust', 'Umeed jaagi hai. Log saath aa rahe hain.'),
 (3, 'Vishwas', 'विश्वास', 5000, NOW() + INTERVAL '5 days', 'locked', 'trust', 'Vishwas badh raha hai. Community ban rahi hai.'),
 (4, 'Community', 'समुदाय', 10000, NOW() + INTERVAL '7 days', 'locked', 'trust', 'Ek community bani hai. Akele nahi hain hum.'),

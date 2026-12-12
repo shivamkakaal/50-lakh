@@ -28,6 +28,7 @@ CREATE TABLE public.donations (
     upi_transaction_id TEXT UNIQUE NOT NULL,
     level_id UUID REFERENCES public.levels(id),
     selfie_url TEXT,
+    profession TEXT,
     message TEXT,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
