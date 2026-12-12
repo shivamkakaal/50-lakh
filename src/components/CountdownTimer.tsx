@@ -42,24 +42,24 @@ export default function CountdownTimer({ deadline, onExpire }: CountdownTimerPro
       {timeLeft.days > 0 && (
         <>
           <div className="countdown-unit">
-            <span className="countdown-value">{pad(timeLeft.days)}</span>
+            <span className="countdown-value" suppressHydrationWarning>{pad(timeLeft.days)}</span>
             <span className="countdown-label">Days</span>
           </div>
           <span className="countdown-sep">:</span>
         </>
       )}
       <div className="countdown-unit">
-        <span className="countdown-value">{pad(timeLeft.hours)}</span>
+        <span className="countdown-value" suppressHydrationWarning>{pad(timeLeft.hours)}</span>
         <span className="countdown-label">Hours</span>
       </div>
       <span className="countdown-sep">:</span>
       <div className="countdown-unit">
-        <span className="countdown-value">{pad(timeLeft.minutes)}</span>
+        <span className="countdown-value" suppressHydrationWarning>{pad(timeLeft.minutes)}</span>
         <span className="countdown-label">Min</span>
       </div>
       <span className="countdown-sep">:</span>
       <div className="countdown-unit">
-        <span className="countdown-value">{pad(timeLeft.seconds)}</span>
+        <span className="countdown-value" suppressHydrationWarning>{pad(timeLeft.seconds)}</span>
         <span className="countdown-label">Sec</span>
       </div>
     </div>
