@@ -188,22 +188,31 @@ export default function LedgerPage() {
 
         {/* Header */}
         <div style={{ marginBottom: '32px' }}>
-          <span
-            style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: '11px',
-              textTransform: 'uppercase',
-              letterSpacing: '2px',
-              color: 'var(--gold-dark)',
-              display: 'block',
-              marginBottom: '8px',
-            }}
-          >
-            100% Financial Transparency · Shivam (Kathua, J&amp;K)
-          </span>
-          <h1 style={{ fontSize: 'clamp(26px, 6vw, 40px)', color: 'var(--gold)', marginBottom: '10px', fontFamily: 'var(--font-display)', fontWeight: 700 }}>
-            Public Transaction Ledger
-          </h1>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '10px' }}>
+            <img
+              src="/donation/logo.png"
+              alt="Mission 50 Lakh Logo"
+              style={{ width: 46, height: 46, borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }}
+            />
+            <div>
+              <span
+                style={{
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '11px',
+                  textTransform: 'uppercase',
+                  letterSpacing: '2px',
+                  color: 'var(--gold-dark)',
+                  display: 'block',
+                  marginBottom: '4px',
+                }}
+              >
+                100% Financial Transparency · Shivam Gupta (Kathua, J&amp;K)
+              </span>
+              <h1 style={{ fontSize: 'clamp(24px, 6vw, 38px)', color: 'var(--gold)', margin: 0, fontFamily: 'var(--font-display)', fontWeight: 700 }}>
+                Public Transaction Ledger
+              </h1>
+            </div>
+          </div>
           <p style={{ color: 'rgba(255,255,255,0.75)', fontSize: '15px', lineHeight: 1.6, maxWidth: '700px' }}>
             Har ek rupaya jo ₹50 Lakh loan chukane ke liye aata hai, uska poora hisaab yahan transparent tareeke se dikhaya jata hai.
             Koi chhupa nahi, koi nakli nahi.

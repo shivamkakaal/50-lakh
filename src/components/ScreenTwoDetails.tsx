@@ -284,9 +284,16 @@ export default function ScreenTwoDetails({
             </a>
           </div>
 
-          <p style={{ marginTop: 12, marginBottom: 0, fontSize: 11, color: 'rgba(255,255,255,0.45)' }}>
-            {CREATOR_NAME} · {CREATOR_BUSINESS} · {CREATOR_LOCATION} · Payee: {UPI_PAYEE_NAME}
-          </p>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 12 }}>
+            <img
+              src="/donation/logo.png"
+              alt="Mission 50 Lakh Logo"
+              style={{ width: 26, height: 26, borderRadius: '50%', objectFit: 'cover' }}
+            />
+            <p style={{ margin: 0, fontSize: 11, color: 'rgba(255,255,255,0.45)', textAlign: 'left' }}>
+              {CREATOR_NAME} · {CREATOR_BUSINESS} · {CREATOR_LOCATION} · Payee: {UPI_PAYEE_NAME}
+            </p>
+          </div>
         </div>
       </div>
     </section>

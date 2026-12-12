@@ -2,15 +2,21 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://www.premiumstorekathua.shop"),
   title: "₹50,00,000 Loan. 1 Son. 1 Mission. | Mission 50 Lakh",
   description:
-    "Join the journey to help a son repay his family's ₹50 lakh loan. Every rupee counts. 100% transparent. Real story, real impact.",
-  keywords: ["donation", "crowdfunding", "loan", "help", "mission", "support", "India"],
+    "Join the journey to help Shivam Gupta (Kathua, J&K) repay his family's ₹50 lakh loan. Every rupee counts. 100% transparent.",
+  keywords: ["donation", "crowdfunding", "loan", "help", "mission", "support", "India", "Mission 50 Lakh"],
+  icons: {
+    icon: "/donation/logo.png",
+    apple: "/donation/logo.png",
+  },
   openGraph: {
-    title: "₹50,00,000 Loan. 1 Son. 1 Mission.",
-    description: "Join the journey to help a son repay his family's ₹50 lakh loan.",
+    title: "₹50,00,000 Loan. 1 Son. 1 Mission. | Mission 50 Lakh",
+    description: "Join the journey to help Shivam Gupta repay his family's ₹50 lakh loan.",
     type: "website",
     locale: "en_IN",
+    images: ["/donation/logo.png"],
   },
 };
 

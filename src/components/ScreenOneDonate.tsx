@@ -164,13 +164,29 @@ export default function ScreenOneDonate({
           </div>
         </div>
 
-        {/* Compact Headline & Full Identity */}
-        <h1 style={{ fontSize: 'clamp(24px, 6.2vw, 34px)', marginBottom: 6, lineHeight: 1.15 }}>
-          ₹50,00,000 Loan. <span style={{ color: 'var(--gold)' }}>1 Son. 1 Mission.</span>
-        </h1>
-        <p style={{ fontSize: 12.5, color: 'rgba(255,255,255,0.8)', marginBottom: 12, fontFamily: 'var(--font-display)' }}>
-          <strong style={{ color: 'var(--gold)' }}>{CREATOR_NAME}</strong> · {CREATOR_BUSINESS} · {CREATOR_LOCATION}
-        </p>
+        {/* Compact Headline with Logo & Full Identity */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
+          <img
+            src="/donation/logo.png"
+            alt="Mission 50 Lakh Logo"
+            style={{
+              width: 54,
+              height: 54,
+              borderRadius: '50%',
+              objectFit: 'cover',
+              flexShrink: 0,
+              boxShadow: '0 0 14px rgba(255,213,79,0.2)',
+            }}
+          />
+          <div>
+            <h1 style={{ fontSize: 'clamp(22px, 5.8vw, 32px)', marginBottom: 4, lineHeight: 1.15 }}>
+              ₹50,00,000 Loan. <span style={{ color: 'var(--gold)' }}>1 Son. 1 Mission.</span>
+            </h1>
+            <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.8)', marginBottom: 0, fontFamily: 'var(--font-display)' }}>
+              <strong style={{ color: 'var(--gold)' }}>{CREATOR_NAME}</strong> · {CREATOR_BUSINESS} · {CREATOR_LOCATION}
+            </p>
+          </div>
+        </div>
 
         {/* Progress Bar + Level 1 Status + Timer */}
         <div
