@@ -79,14 +79,14 @@ export default function AudioPlayer() {
         .audio-btn {
           position: fixed;
           bottom: 78px;
-          right: 16px;
+          right: 20px;
           z-index: 960;
           background: rgba(10, 25, 47, 0.9);
           backdrop-filter: blur(8px);
-          border: 1px solid rgba(255, 213, 79, 0.3);
+          border: 1px solid rgba(255, 213, 79, 0.35);
           color: var(--gold);
-          width: 48px;
-          height: 48px;
+          width: 46px;
+          height: 46px;
           border-radius: 50%;
           display: flex;
           align-items: center;
@@ -94,6 +94,19 @@ export default function AudioPlayer() {
           cursor: pointer;
           transition: all 0.3s ease;
           box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        @media (max-width: 1099px) {
+          .audio-btn {
+            bottom: auto;
+            top: 52px;
+            right: 14px;
+            width: 38px;
+            height: 38px;
+          }
+          .icon {
+            font-size: 16px;
+          }
         }
         
         .audio-btn:hover {
