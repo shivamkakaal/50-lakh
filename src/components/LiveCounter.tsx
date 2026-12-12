@@ -111,7 +111,7 @@ export default function LiveCounter({ totalCollected, recentDonors }: LiveCounte
           <div className="counter-amount">
             ₹{displayAmount.toLocaleString('en-IN')}
           </div>
-          <div className="counter-label">collected</div>
+          <div className="counter-label">UPI collected</div>
           <div style={{
             marginTop: '8px',
             background: 'rgba(255,255,255,0.05)',

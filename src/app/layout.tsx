@@ -28,6 +28,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://irdcsjgvgwmgqqecnonw.supabase.co" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://irdcsjgvgwmgqqecnonw.supabase.co" />
+      </head>
       <body>{children}</body>
     </html>
   );

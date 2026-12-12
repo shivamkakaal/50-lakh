@@ -1,191 +1,107 @@
-'use client';
-
-import { useState, useEffect, Suspense } from 'react';
-import { useSearchParams } from 'next/navigation';
-import HeroSection from '@/components/HeroSection';
-import StorySection from '@/components/StorySection';
-import LevelProgress from '@/components/LevelProgress';
-import DonationWidget from '@/components/DonationWidget';
-import ServicesSection from '@/components/ServicesSection';
-import ActivityFeed from '@/components/ActivityFeed';
-import ThankYouModal from '@/components/ThankYouModal';
-import TrustFooter from '@/components/TrustFooter';
-import AudioPlayer from '@/components/AudioPlayer';
-import LiveCounter from '@/components/LiveCounter';
-import SupporterGallery from '@/components/SupporterGallery';
-import DailyLogs from '@/components/DailyLogs';
-import ExitIntentPopup from '@/components/ExitIntentPopup';
-import { supabase, fetchCurrentLevel, fetchActivityFeed, fetchTotalStats, insertDonation } from '@/lib/supabase';
-import { LEVEL_1_DEADLINE, MOCK_CURRENT_LEVEL, MOCK_STREAK_DAY } from '@/lib/constants';
+import HomeClient from '@/components/HomeClient';
+import { getSupabaseAdmin } from '@/lib/supabase-admin';
+import { isSupabaseConfigured } from '@/lib/supabase';
+import { LEVEL_1_DEADLINE, MOCK_CURRENT_LEVEL } from '@/lib/constants';
 import type { Level, ActivityFeedItem } from '@/lib/types';
 
-function HomeContent() {
-  const searchParams = useSearchParams();
-  const [totalCollected, setTotalCollected] = useState(0);
-  const [totalSupporters, setTotalSupporters] = useState(0);
-  const [currentLevel, setCurrentLevel] = useState<Level>(MOCK_CURRENT_LEVEL);
-  const [activityFeed, setActivityFeed] = useState<ActivityFeedItem[]>([]);
-  const [showThankYou, setShowThankYou] = useState(false);
-  const [lastDonation, setLastDonation] = useState(0);
-  const [lastTxnId, setLastTxnId] = useState<string | undefined>(undefined);
-  const [recentDonors, setRecentDonors] = useState<{ name: string; amount: number }[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+export const dynamic = 'force-dynamic';
 
-  useEffect(() => {
-    async function loadInitialData() {
-      try {
-        const [levelData, feedData, statsData] = await Promise.all([
-          fetchCurrentLevel(),
-          fetchActivityFeed(),
-          fetchTotalStats()
-        ]);
-
-        if (levelData) {
-          const typedLevel = levelData as Level;
-          // Ensure Level 1 uses the fixed real deadline if DB still holds an older/past seed timestamp
-          if (
-            typedLevel.level_number === 1 &&
-            new Date(typedLevel.deadline).getTime() < new Date('2026-12-12T00:00:00+05:30').getTime()
-          ) {
-            typedLevel.deadline = LEVEL_1_DEADLINE;
-          }
-          setCurrentLevel(typedLevel);
-        }
-        if (feedData) setActivityFeed(feedData as ActivityFeedItem[]);
-        if (statsData) {
-          setTotalCollected(statsData.totalCollected);
-          setTotalSupporters(statsData.totalSupporters);
-        }
-      } catch (err) {
-        console.error("Error loading initial data:", err);
-      } finally {
-        setIsLoading(false);
-      }
-    }
-
-    loadInitialData();
-
-    // Setup Supabase Realtime Subscription
-    const channel = supabase
-      .channel('public_updates')
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'donations' }, (payload) => {
-        const newDonation = payload.new;
-        if (newDonation.state === 'success') {
-          setTotalCollected(prev => prev + Number(newDonation.amount));
-          setTotalSupporters(prev => prev + 1);
-          setCurrentLevel(prev => ({
-            ...prev,
-            collected_amount: Number(prev.collected_amount) + Number(newDonation.amount)
-          }));
-          // Add to recent donors for toast notification
-          setRecentDonors(prev => [{ name: newDonation.name || 'Anonymous Supporter', amount: Number(newDonation.amount) }, ...prev].slice(0, 5));
-        }
-      })
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'activity_feed' }, (payload) => {
-        const newFeedItem = payload.new as ActivityFeedItem;
-        setActivityFeed(prev => [newFeedItem, ...prev].slice(0, 10)); // Keep last 10
-      })
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'levels' }, async (payload) => {
-        // When admin updates a level (e.g. active to complete), refetch the current active level
-        const updatedLevel = await fetchCurrentLevel();
-        if (updatedLevel) setCurrentLevel(updatedLevel as Level);
-      })
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
+async function loadServerData() {
+  if (!isSupabaseConfigured) {
+    return {
+      level: MOCK_CURRENT_LEVEL,
+      feed: [] as ActivityFeedItem[],
+      totalCollected: 0,
+      totalSupporters: 0,
+      logs: [],
+      supporters: [],
+      withdrawals: [],
     };
-  }, []);
+  }
 
-  useEffect(() => {
-    if (searchParams) {
-      const payment = searchParams.get('payment');
-      const amount = searchParams.get('amount');
-      const txnId = searchParams.get('txnId');
-      if (payment === 'success' && amount) {
-        setLastDonation(Number(amount));
-        if (txnId) setLastTxnId(txnId);
-        setShowThankYou(true);
-        // Optional: clear the url params here using history API
-        window.history.replaceState(null, '', '/');
-      } else if (payment === 'failed') {
-        alert('Payment failed or was cancelled. Please try again.');
-        window.history.replaceState(null, '', '/');
-      } else if (payment === 'error') {
-        alert('An error occurred while verifying your payment. Please contact support.');
-        window.history.replaceState(null, '', '/');
-      }
+  try {
+    const db = getSupabaseAdmin();
+
+    const queryPromise = Promise.all([
+      db.from('levels').select('*').eq('status', 'active').order('level_number', { ascending: true }).limit(1).maybeSingle(),
+      db.from('activity_feed').select('*').order('created_at', { ascending: false }).limit(10),
+      db.from('donations').select('amount, state'),
+      db.from('creator_logs').select('*').order('log_date', { ascending: false }).limit(3),
+      db
+        .from('donations')
+        .select('name, amount, selfie_url, created_at, profession, message')
+        .not('selfie_url', 'is', null)
+        .eq('state', 'success')
+        .order('created_at', { ascending: false })
+        .limit(5),
+      db.from('withdrawals').select('*').order('withdrawal_date', { ascending: false }).limit(3),
+    ]);
+
+    const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 2000));
+    const results = await Promise.race([queryPromise, timeoutPromise]);
+
+    if (!results) {
+      return {
+        level: MOCK_CURRENT_LEVEL,
+        feed: [] as ActivityFeedItem[],
+        totalCollected: 0,
+        totalSupporters: 0,
+        logs: [],
+        supporters: [],
+        withdrawals: [],
+      };
     }
-  }, [searchParams]);
 
-  function scrollToDonate() {
-    document.getElementById('donate')?.scrollIntoView({ behavior: 'smooth' });
-  }
+    const [levelRes, feedRes, donationsRes, logsRes, supportersRes, withdrawalsRes] = results;
 
-  async function handleDonationComplete(amount: number) {
-    // Attempt to save to Supabase and get the transaction ID
-    const txnId = await insertDonation(amount, currentLevel.id, "Supporter");
-    
-    // Show thank you immediately for good UX
-    setLastDonation(amount);
-    if (txnId) {
-      setLastTxnId(txnId);
+    let level = (levelRes.data as Level | null) || MOCK_CURRENT_LEVEL;
+    if (
+      level.level_number === 1 &&
+      new Date(level.deadline).getTime() < new Date('2026-12-12T00:00:00+05:30').getTime()
+    ) {
+      level = { ...level, deadline: LEVEL_1_DEADLINE };
     }
-    setShowThankYou(true);
+
+    const allDonations = donationsRes.data || [];
+    const successful = allDonations.filter((d) => !d.state || d.state === 'success');
+    const totalCollected = successful.reduce((sum, d) => sum + Number(d.amount), 0);
+    const totalSupporters = successful.length;
+
+    return {
+      level,
+      feed: (feedRes.data as ActivityFeedItem[]) || [],
+      totalCollected,
+      totalSupporters,
+      logs: logsRes.data || [],
+      supporters: supportersRes.data || [],
+      withdrawals: withdrawalsRes.data || [],
+    };
+  } catch (err) {
+    console.error('SSR data fetch fallback:', err);
+    return {
+      level: MOCK_CURRENT_LEVEL,
+      feed: [] as ActivityFeedItem[],
+      totalCollected: 0,
+      totalSupporters: 0,
+      logs: [],
+      supporters: [],
+      withdrawals: [],
+    };
   }
-
-  if (isLoading) {
-    return (
-      <div style={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--navy)' }}>
-        <p className="animate-pulse-glow" style={{ color: 'var(--gold)', fontFamily: 'var(--font-display)' }}>Loading Mission 50 Lakh...</p>
-      </div>
-    );
-  }
-
-  return (
-    <>
-      <LiveCounter totalCollected={totalCollected} recentDonors={recentDonors} />
-      <HeroSection
-        totalCollected={totalCollected}
-        totalSupporters={totalSupporters}
-        streakDay={MOCK_STREAK_DAY}
-        onSupportClick={scrollToDonate}
-      />
-      <StorySection />
-      <LevelProgress level={currentLevel} />
-      <DonationWidget
-        onDonationComplete={handleDonationComplete}
-        levelName={currentLevel.name}
-        levelId={currentLevel.id !== 'mock-level-1' ? currentLevel.id : undefined}
-      />
-      <ServicesSection />
-      <DailyLogs />
-      <SupporterGallery />
-      <ActivityFeed items={activityFeed} />
-      <TrustFooter />
-      <ExitIntentPopup />
-
-      <AudioPlayer />
-
-      {showThankYou && (
-        <ThankYouModal
-          amount={lastDonation}
-          transactionId={lastTxnId}
-          onClose={() => setShowThankYou(false)}
-        />
-      )}
-    </>
-  );
 }
 
-export default function Home() {
+export default async function Home() {
+  const data = await loadServerData();
+
   return (
-    <Suspense fallback={
-      <div style={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--navy)' }}>
-        <p className="animate-pulse-glow" style={{ color: 'var(--gold)', fontFamily: 'var(--font-display)' }}>Loading Mission 50 Lakh...</p>
-      </div>
-    }>
-      <HomeContent />
-    </Suspense>
+    <HomeClient
+      initialLevel={data.level}
+      initialFeed={data.feed}
+      initialTotalCollected={data.totalCollected}
+      initialTotalSupporters={data.totalSupporters}
+      initialLogs={data.logs}
+      initialSupporters={data.supporters}
+      initialWithdrawals={data.withdrawals}
+    />
   );
 }

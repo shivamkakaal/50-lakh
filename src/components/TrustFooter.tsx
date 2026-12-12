@@ -12,7 +12,7 @@ import {
   getWhatsAppUrl,
 } from '@/lib/constants';
 
-interface Withdrawal {
+export interface Withdrawal {
   id: string;
   amount: number;
   purpose: string;
@@ -20,9 +20,15 @@ interface Withdrawal {
   proof_image_url?: string;
 }
 
-export default function TrustFooter() {
-  const [withdrawals, setWithdrawals] = useState<Withdrawal[]>([]);
-  const [totalWithdrawn, setTotalWithdrawn] = useState(0);
+interface TrustFooterProps {
+  initialWithdrawals?: Withdrawal[];
+}
+
+export default function TrustFooter({ initialWithdrawals }: TrustFooterProps) {
+  const [withdrawals, setWithdrawals] = useState<Withdrawal[]>(initialWithdrawals || []);
+  const [totalWithdrawn, setTotalWithdrawn] = useState(() =>
+    (initialWithdrawals || []).reduce((acc, curr) => acc + Number(curr.amount), 0)
+  );
   const [shareUrl, setShareUrl] = useState('https://www.premiumstorekathua.shop/donation');
   const TOTAL_LOAN = 5000000;
 
@@ -30,6 +36,7 @@ export default function TrustFooter() {
     if (typeof window !== 'undefined') {
       setShareUrl(window.location.href);
     }
+    if (initialWithdrawals) return;
 
     async function fetchWithdrawals() {
       const { data } = await supabase
@@ -45,7 +52,7 @@ export default function TrustFooter() {
       }
     }
     fetchWithdrawals();
-  }, []);
+  }, [initialWithdrawals]);
 
   const whatsappContactUrl = getWhatsAppUrl(
     'Hi Shivam, maine aapki Mission 50 Lakh website dekhi. Aapse baat karni thi.'

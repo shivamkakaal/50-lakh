@@ -1,12 +1,14 @@
 'use client';
 
 import { useState } from 'react';
+import ProgressBar from './ProgressBar';
 import {
   DONATION_BUTTONS,
   SMART_SUGGESTIONS,
   UPI_ID,
   UPI_QR_IMAGE,
   UPI_NAME,
+  TOTAL_GOAL,
   getDialogue,
   getWhatsAppUrl,
 } from '@/lib/constants';
@@ -15,9 +17,14 @@ interface DonationWidgetProps {
   onDonationComplete: (amount: number) => void;
   levelName?: string;
   levelId?: string;
+  totalCollected?: number;
 }
 
-export default function DonationWidget({ onDonationComplete: _onDonationComplete, levelId }: DonationWidgetProps) {
+export default function DonationWidget({
+  onDonationComplete: _onDonationComplete,
+  levelId,
+  totalCollected = 0,
+}: DonationWidgetProps) {
   const [selectedAmount, setSelectedAmount] = useState<number | null>(null);
   const [customAmount, setCustomAmount] = useState('');
   const [showSuggestion, setShowSuggestion] = useState(false);
@@ -28,6 +35,11 @@ export default function DonationWidget({ onDonationComplete: _onDonationComplete
   const [message, setMessage] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const [upiCopied, setUpiCopied] = useState(false);
+  const [showUpiClaim, setShowUpiClaim] = useState(false);
+  const [upiClaimAmount, setUpiClaimAmount] = useState('');
+  const [upiClaimUtr, setUpiClaimUtr] = useState('');
+  const [upiClaimSaving, setUpiClaimSaving] = useState(false);
+  const [upiClaimSaved, setUpiClaimSaved] = useState(false);
 
   const activeAmount = selectedAmount || (customAmount ? parseInt(customAmount, 10) : null);
 
@@ -87,6 +99,39 @@ export default function DonationWidget({ onDonationComplete: _onDonationComplete
     setTimeout(() => setUpiCopied(false), 2000);
   }
 
+  async function handleUpiClaimSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const amt = Number(upiClaimAmount || activeAmount || 0);
+    if (!amt || amt < 1) {
+      alert('Kripya sahi amount (₹1 ya zyada) daalein.');
+      return;
+    }
+    setUpiClaimSaving(true);
+    try {
+      const res = await fetch('/donation/api/upi/claim', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          amount: amt,
+          donorName: donorName.trim() || 'UPI Supporter',
+          utr: upiClaimUtr.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || 'Entry save karne mein problem aayi.');
+      } else {
+        setUpiClaimSaved(true);
+        setUpiClaimAmount('');
+        setUpiClaimUtr('');
+      }
+    } catch {
+      alert('Network error. Aap WhatsApp par screenshot bhej sakte hain.');
+    } finally {
+      setUpiClaimSaving(false);
+    }
+  }
+
   function getMsg(amount: number): string {
     const btn = DONATION_BUTTONS.find((b) => b.amount === amount);
     if (btn) return btn.message;
@@ -107,6 +152,27 @@ export default function DonationWidget({ onDonationComplete: _onDonationComplete
         <span className="section-label">Support the Mission</span>
         <h2 className="section-title">Choose Your Impact</h2>
         <div className="section-divider" />
+
+        {/* Live Total UPI Collected + ₹1 to ₹50,00,000 Bar */}
+        <div
+          style={{
+            background: 'rgba(255,255,255,0.03)',
+            border: '1px solid rgba(255,213,79,0.2)',
+            borderRadius: 'var(--radius-md)',
+            padding: '14px 16px',
+            marginBottom: 18,
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8, gap: 8, flexWrap: 'wrap' }}>
+            <span className="mono" style={{ fontSize: 11, color: 'rgba(255,255,255,0.65)', textTransform: 'uppercase', letterSpacing: 1 }}>
+              💳 Total UPI Collected
+            </span>
+            <span className="mono" style={{ fontSize: 18, fontWeight: 700, color: 'var(--gold)' }}>
+              ₹{totalCollected.toLocaleString('en-IN')} / ₹50,00,000
+            </span>
+          </div>
+          <ProgressBar current={totalCollected} total={TOTAL_GOAL} minLabel="₹1" height={10} />
+        </div>
 
         {/* Rewards Section */}
         <div
@@ -502,6 +568,82 @@ export default function DonationWidget({ onDonationComplete: _onDonationComplete
               </a>
             </div>
           )}
+
+          {/* Direct UPI QR Confirmation Box */}
+          <div style={{ marginTop: 14, paddingTop: 14, borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+            {upiClaimSaved ? (
+              <p style={{ fontSize: 13, color: '#68D391', margin: 0 }}>
+                ✅ Dhanyavaad! Aapki UPI payment verify hote hi Total UPI Collected aur Public Ledger mein jud jayegi.
+              </p>
+            ) : !showUpiClaim ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setShowUpiClaim(true);
+                  if (activeAmount && !upiClaimAmount) setUpiClaimAmount(String(activeAmount));
+                }}
+                style={{
+                  background: 'transparent',
+                  border: '1px solid rgba(255,213,79,0.35)',
+                  color: 'var(--gold)',
+                  borderRadius: 8,
+                  padding: '8px 14px',
+                  fontSize: 12,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  fontFamily: 'var(--font-display)',
+                }}
+              >
+                ✓ QR se pay kar diya? Yahan details daalein
+              </button>
+            ) : (
+              <form onSubmit={handleUpiClaimSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 8, textAlign: 'left' }}>
+                <input
+                  type="number"
+                  min={1}
+                  required
+                  placeholder="Kitna amount bheja? (₹)"
+                  value={upiClaimAmount}
+                  onChange={(e) => setUpiClaimAmount(e.target.value)}
+                  style={{
+                    width: '100%',
+                    padding: '10px 12px',
+                    background: 'var(--navy-mid)',
+                    border: '1px solid rgba(255,255,255,0.18)',
+                    color: 'white',
+                    borderRadius: 8,
+                    fontSize: 13,
+                    outline: 'none',
+                  }}
+                />
+                <input
+                  type="text"
+                  placeholder="UPI Ref / UTR Number (Optional)"
+                  value={upiClaimUtr}
+                  onChange={(e) => setUpiClaimUtr(e.target.value)}
+                  maxLength={32}
+                  style={{
+                    width: '100%',
+                    padding: '10px 12px',
+                    background: 'var(--navy-mid)',
+                    border: '1px solid rgba(255,255,255,0.18)',
+                    color: 'white',
+                    borderRadius: 8,
+                    fontSize: 13,
+                    outline: 'none',
+                  }}
+                />
+                <button
+                  type="submit"
+                  disabled={upiClaimSaving}
+                  className="btn btn-gold"
+                  style={{ padding: '10px 14px', fontSize: 13, width: '100%' }}
+                >
+                  {upiClaimSaving ? 'Saving...' : 'Submit UPI Payment Details →'}
+                </button>
+              </form>
+            )}
+          </div>
         </div>
       </div>
     </section>

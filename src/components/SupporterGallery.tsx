@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { getWhatsAppUrl } from '@/lib/constants';
 
-interface Supporter {
+export interface Supporter {
   name: string;
   amount: number;
   selfie_url: string;
@@ -13,8 +13,12 @@ interface Supporter {
   message?: string;
 }
 
-export default function SupporterGallery() {
-  const [supporters, setSupporters] = useState<Supporter[]>([]);
+interface SupporterGalleryProps {
+  initialSupporters?: Supporter[];
+}
+
+export default function SupporterGallery({ initialSupporters }: SupporterGalleryProps) {
+  const [supporters, setSupporters] = useState<Supporter[]>(initialSupporters || []);
 
   useEffect(() => {
     async function fetchSupporters() {
@@ -31,7 +35,9 @@ export default function SupporterGallery() {
       }
     }
 
-    fetchSupporters();
+    if (!initialSupporters) {
+      fetchSupporters();
+    }
 
     // Listen for new selfies in realtime
     const channel = supabase
@@ -55,7 +61,7 @@ export default function SupporterGallery() {
       .subscribe();
 
     return () => { supabase.removeChannel(channel); };
-  }, []);
+  }, [initialSupporters]);
 
   const whatsappPhotoUrl = getWhatsAppUrl(
     'Hi Shivam, main Mission 50 Lakh ka supporter hoon. Wall of Love ke liye apna naam aur photo bhej raha/rahi hoon:'

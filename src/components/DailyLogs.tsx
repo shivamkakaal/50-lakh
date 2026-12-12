@@ -13,10 +13,15 @@ interface CreatorLog {
   streak_day: number;
 }
 
-export default function DailyLogs() {
-  const [logs, setLogs] = useState<CreatorLog[]>([]);
+interface DailyLogsProps {
+  initialLogs?: CreatorLog[];
+}
+
+export default function DailyLogs({ initialLogs }: DailyLogsProps) {
+  const [logs, setLogs] = useState<CreatorLog[]>(initialLogs || []);
 
   useEffect(() => {
+    if (initialLogs) return;
     async function fetchLogs() {
       const { data } = await supabase
         .from('creator_logs')
@@ -29,7 +34,7 @@ export default function DailyLogs() {
       }
     }
     fetchLogs();
-  }, []);
+  }, [initialLogs]);
 
   if (logs.length === 0) return null;
 
@@ -38,7 +43,7 @@ export default function DailyLogs() {
       <div className="container">
         <span className="section-label" style={{ color: 'var(--navy)' }}>Journey Log</span>
         <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 24, marginBottom: 24, color: 'var(--navy)' }}>Daily Updates</h2>
-        
+
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           {logs.map((log) => (
             <div key={log.id} style={{
@@ -54,7 +59,7 @@ export default function DailyLogs() {
                     {new Date(log.log_date).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' })}
                   </span>
                   {log.streak_day > 1 && (
-                    <span style={{ 
+                    <span style={{
                       display: 'inline-flex', alignItems: 'center', gap: 4,
                       padding: '3px 8px', borderRadius: 12, fontSize: 11, fontWeight: 700,
                       background: log.streak_day >= 7 ? 'rgba(255,100,0,0.15)' : 'rgba(255,165,0,0.1)',
@@ -71,8 +76,7 @@ export default function DailyLogs() {
                   </span>
                 )}
               </div>
-              
-              {/* Personal vs Community Tracker Card */}
+
               <div style={{
                 background: 'var(--navy-light)',
                 borderRadius: 8,
@@ -99,9 +103,9 @@ export default function DailyLogs() {
               <p style={{ fontSize: 15, color: 'var(--navy)', lineHeight: 1.6, marginBottom: 16 }}>
                 &quot;{log.update_text}&quot;
               </p>
-              
+
               {log.video_url && (
-                <a 
+                <a
                   href={log.video_url}
                   target="_blank"
                   rel="noopener noreferrer"

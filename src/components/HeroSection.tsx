@@ -130,17 +130,38 @@ export default function HeroSection({ totalCollected, totalSupporters, streakDay
           </div>
         </div>
 
-        {/* Progress */}
-        <div className="animate-slideUp delay-300" style={{ marginBottom: 16 }}>
-          <ProgressBar current={totalCollected} total={TOTAL_GOAL} />
+        {/* Progress: Total UPI Payment Collected + ₹1 to ₹50,00,000 Bar */}
+        <div className="animate-slideUp delay-300" style={{
+          marginBottom: 16,
+          background: 'rgba(255,255,255,0.03)',
+          border: '1px solid rgba(255,213,79,0.18)',
+          borderRadius: 'var(--radius-md)',
+          padding: '14px 16px',
+        }}>
+          <div style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'baseline',
+            marginBottom: 8,
+            gap: 8,
+            flexWrap: 'wrap',
+          }}>
+            <span className="mono" style={{ fontSize: 11, color: 'rgba(255,255,255,0.6)', textTransform: 'uppercase', letterSpacing: 1 }}>
+              💳 Total UPI Payment Collected
+            </span>
+            <span className="mono" style={{ fontSize: 20, fontWeight: 700, color: 'var(--gold)' }}>
+              ₹{totalCollected.toLocaleString('en-IN')}
+            </span>
+          </div>
+          <ProgressBar current={totalCollected} total={TOTAL_GOAL} minLabel="₹1" height={14} />
           <p style={{
             textAlign: 'center',
-            fontSize: 13,
-            color: 'rgba(255,255,255,0.4)',
+            fontSize: 12,
+            color: 'rgba(255,255,255,0.55)',
             marginTop: 8,
             marginBottom: 0,
           }}>
-            <span className="mono">₹{totalCollected.toLocaleString('en-IN')}</span> of <span className="mono" style={{ color: 'var(--gold)' }}>₹50,00,000</span>
+            Goal: <span className="mono" style={{ color: 'var(--gold)' }}>₹1 se ₹50,00,000</span> tak · Har rupaya live judta hai
           </p>
         </div>
 

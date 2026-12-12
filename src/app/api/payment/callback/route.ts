@@ -1,13 +1,7 @@
 import { NextResponse } from 'next/server';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { getSupabaseAdmin } from '@/lib/supabase-admin';
-import { StandardCheckoutClient, Env } from '@phonepe-pg/pg-sdk-node';
-
-const CLIENT_ID = process.env.PHONEPE_CLIENT_ID || process.env.PHONEPE_MERCHANT_ID!;
-const CLIENT_SECRET = process.env.PHONEPE_CLIENT_SECRET || process.env.PHONEPE_SALT_KEY!;
-const CLIENT_VERSION = parseInt(process.env.PHONEPE_CLIENT_VERSION || '1');
-const ENVIRONMENT = (process.env.PHONEPE_ENV || 'PRODUCTION').toUpperCase();
-const PHONEPE_ENV = ENVIRONMENT === 'PRODUCTION' ? Env.PRODUCTION : Env.SANDBOX;
+import { verifyPhonePeOrder, isAllowedReturnUrl } from '@/lib/phonepe-gateway';
 
 export async function GET(req: Request) {
   return handleCallback(req);
@@ -17,15 +11,27 @@ export async function POST(req: Request) {
   return handleCallback(req);
 }
 
+function buildReturnRedirect(returnUrl: string | null, baseUrl: string, params: Record<string, string>) {
+  const qs = new URLSearchParams(params).toString();
+  if (returnUrl && isAllowedReturnUrl(returnUrl)) {
+    const target = new URL(returnUrl);
+    for (const [k, v] of Object.entries(params)) {
+      target.searchParams.set(k, v);
+    }
+    return NextResponse.redirect(target.toString(), { status: 303 });
+  }
+  return NextResponse.redirect(`${baseUrl}/donation/?${qs}`, { status: 303 });
+}
+
 async function handleCallback(req: Request) {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || new URL(req.url).origin;
+  const url = new URL(req.url);
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || url.origin;
+  const externalReturnUrl = url.searchParams.get('returnUrl');
 
   try {
-    const url = new URL(req.url);
     let merchantOrderId = url.searchParams.get('id');
     const queryAmount = Number(url.searchParams.get('amount') || 0);
 
-    // PhonePe might send POST data when redirecting via form POST
     if (!merchantOrderId && req.method === 'POST') {
       try {
         const formData = await req.formData();
@@ -38,25 +44,21 @@ async function handleCallback(req: Request) {
     }
 
     if (!merchantOrderId) {
-      return NextResponse.redirect(`${baseUrl}/donation/?payment=failed`, { status: 303 });
+      return buildReturnRedirect(externalReturnUrl, baseUrl, { payment: 'failed' });
     }
 
-    // 1. Initialize PhonePe SDK Client
-    const client = StandardCheckoutClient.getInstance(CLIENT_ID, CLIENT_SECRET, CLIENT_VERSION, PHONEPE_ENV);
+    const verification = await verifyPhonePeOrder(merchantOrderId);
 
-    // 2. Fetch Order Status from PhonePe
-    const statusResponse = await client.getOrderStatus(merchantOrderId);
-    const state = statusResponse.state; // COMPLETED, FAILED, PENDING
-
-    if (state === 'COMPLETED') {
+    if (verification.state === 'COMPLETED') {
       let amount = queryAmount;
 
-      if (isSupabaseConfigured) {
+      // Only update Mission 50 Lakh database when it's not an external project gateway call
+      if (!externalReturnUrl && isSupabaseConfigured) {
         try {
           const db = getSupabaseAdmin();
           const { data: donation } = await db
             .from('donations')
-            .select('amount')
+            .select('id, amount, name, level_id, state')
             .eq('upi_transaction_id', merchantOrderId)
             .maybeSingle();
 
@@ -64,22 +66,48 @@ async function handleCallback(req: Request) {
             amount = Number(donation.amount);
           }
 
+          const wasAlreadySuccess = donation?.state === 'success';
+
           await db
             .from('donations')
             .update({ state: 'success' })
             .eq('upi_transaction_id', merchantOrderId);
+
+          if (!wasAlreadySuccess && amount > 0) {
+            const donorLabel = donation?.name && donation.name !== 'Anonymous' ? donation.name : 'A supporter';
+            await db.from('activity_feed').insert([{
+              message: `${donorLabel} donated ₹${amount.toLocaleString('en-IN')}`,
+              amount,
+              event_type: 'donation',
+            }]);
+
+            if (donation?.level_id) {
+              const { data: lvl } = await db
+                .from('levels')
+                .select('collected_amount')
+                .eq('id', donation.level_id)
+                .maybeSingle();
+              if (lvl) {
+                await db
+                  .from('levels')
+                  .update({ collected_amount: Number(lvl.collected_amount || 0) + amount })
+                  .eq('id', donation.level_id);
+              }
+            }
+          }
         } catch (dbErr) {
           console.warn('Supabase update warning on payment callback:', dbErr);
         }
       }
 
-      return NextResponse.redirect(
-        `${baseUrl}/donation/?payment=success&amount=${amount}&txnId=${merchantOrderId}`,
-        { status: 303 }
-      );
+      return buildReturnRedirect(externalReturnUrl, baseUrl, {
+        payment: 'success',
+        amount: String(amount),
+        txnId: merchantOrderId,
+      });
     }
 
-    if (isSupabaseConfigured) {
+    if (!externalReturnUrl && isSupabaseConfigured) {
       try {
         const db = getSupabaseAdmin();
         await db
@@ -91,9 +119,9 @@ async function handleCallback(req: Request) {
       }
     }
 
-    return NextResponse.redirect(`${baseUrl}/donation/?payment=failed`, { status: 303 });
+    return buildReturnRedirect(externalReturnUrl, baseUrl, { payment: 'failed', txnId: merchantOrderId });
   } catch (error) {
     console.error('Payment Callback Error:', error);
-    return NextResponse.redirect(`${baseUrl}/donation/?payment=error`, { status: 303 });
+    return buildReturnRedirect(externalReturnUrl, baseUrl, { payment: 'error' });
   }
 }

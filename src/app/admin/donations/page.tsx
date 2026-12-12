@@ -25,14 +25,43 @@ export default function AdminDonations() {
   }, []);
 
   async function updateStatus(id: string, newState: string) {
-    // In a real app, this should also recalculate the level collected_amount 
-    // if state changes from pending to success, or success to failed.
+    const targetDonation = donations.find((d) => d.id === id);
+    const prevState = targetDonation?.state;
+
     const { error } = await supabase
       .from('donations')
       .update({ state: newState })
       .eq('id', id);
-      
+
     if (!error) {
+      if (newState === 'success' && prevState !== 'success' && targetDonation) {
+        const amt = Number(targetDonation.amount || 0);
+        if (amt > 0) {
+          const donorLabel =
+            targetDonation.name && targetDonation.name !== 'Anonymous'
+              ? targetDonation.name
+              : 'A supporter';
+          await supabase.from('activity_feed').insert([{
+            message: `${donorLabel} donated ₹${amt.toLocaleString('en-IN')}`,
+            amount: amt,
+            event_type: 'donation',
+          }]);
+
+          if (targetDonation.level_id) {
+            const { data: lvl } = await supabase
+              .from('levels')
+              .select('collected_amount')
+              .eq('id', targetDonation.level_id)
+              .maybeSingle();
+            if (lvl) {
+              await supabase
+                .from('levels')
+                .update({ collected_amount: Number(lvl.collected_amount || 0) + amt })
+                .eq('id', targetDonation.level_id);
+            }
+          }
+        }
+      }
       fetchDonations();
     } else {
       alert('Failed to update status');
