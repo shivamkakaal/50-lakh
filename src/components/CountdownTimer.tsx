@@ -11,6 +11,7 @@ export default function CountdownTimer({ deadline, onExpire }: CountdownTimerPro
   const [timeLeft, setTimeLeft] = useState(getTimeLeft(deadline));
 
   useEffect(() => {
+    setTimeLeft(getTimeLeft(deadline));
     const timer = setInterval(() => {
       const left = getTimeLeft(deadline);
       setTimeLeft(left);

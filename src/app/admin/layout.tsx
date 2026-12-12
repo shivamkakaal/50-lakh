@@ -2,22 +2,23 @@
 
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const pathname = usePathname();
+  const router = useRouter();
 
   useEffect(() => {
     async function checkAuth() {
       const { data: { session } } = await supabase.auth.getSession();
       
       if (!session && pathname !== '/admin/login') {
-        window.location.href = '/admin/login';
+        router.push('/admin/login');
       } else if (session && pathname === '/admin/login') {
-        window.location.href = '/admin';
+        router.push('/admin');
       } else {
         setIsAuthenticated(!!session);
         setIsLoading(false);
@@ -28,7 +29,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_OUT') {
-        window.location.href = '/admin/login';
+        router.push('/admin/login');
       }
     });
 

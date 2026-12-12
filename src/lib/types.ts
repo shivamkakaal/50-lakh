@@ -32,6 +32,7 @@ export interface Donation {
 export interface DonationButton {
   amount: number;
   label?: string;
+  reward: string;
   message: string;
   badge?: 'most-popular' | 'recommended';
 }

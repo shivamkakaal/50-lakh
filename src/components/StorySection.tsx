@@ -1,8 +1,10 @@
 'use client';
 
+import { CREATOR_INTRO } from '@/lib/constants';
+
 export default function StorySection() {
   return (
-    <section className="section" style={{ background: 'var(--navy-mid)' }}>
+    <section className="section" id="story" style={{ background: 'var(--navy-mid)' }}>
       <div className="container">
         <span className="section-label">The Story</span>
         <h2 className="section-title">Why I Need Your Help</h2>
@@ -13,9 +15,9 @@ export default function StorySection() {
           <div className="step-content">
             <h4>The Problem</h4>
             <p>
-              Mere papa ne ₹50 lakh ka loan liya tha — family ke liye. 
-              Ab wo loan hamare upar hai. Interest badh raha hai. 
-              Pressure badh raha hai. Par hum haar nahi maan rahe.
+              Mere papa ne ₹50 lakh ka loan liya tha — family ke liye.
+              Ab woh loan hamare upar hai. Interest badh raha hai,
+              pressure badh raha hai — par hum haar nahi maan rahe.
             </p>
           </div>
         </div>
@@ -25,9 +27,10 @@ export default function StorySection() {
           <div className="step-content">
             <h4>The Reality</h4>
             <p>
-              Main bhi kaam kar raha hoon — roz. Apni earning dikhata hoon, 
-              chhupata nahi. &quot;Main bhi fight kar raha hoon, sirf depend nahi hoon.&quot; 
-              Ye journey transparent hai — har rupaya trackable hai.
+              {CREATOR_INTRO} Main bhi roz mehnat karta hoon —
+              apni kamai dikhata hoon, kuch chhupata nahi.
+              &quot;Main khud bhi fight kar raha hoon, sirf kisi par depend nahi hoon.&quot;
+              Ye journey 100% transparent hai — har rupaya trackable hai.
             </p>
           </div>
         </div>
@@ -37,9 +40,9 @@ export default function StorySection() {
           <div className="step-content">
             <h4>The Mission</h4>
             <p>
-              17 levels. ₹100 se le kar ₹50 lakh tak. Har level ka ek target hai, 
-              ek deadline hai, aur ek emotional context hai. 
-              Aap is journey ka hissa ban sakte hain — even ₹1 se.
+              17 levels. ₹100 se le kar ₹50 lakh tak. Har level ka ek target hai,
+              ek fixed deadline hai, aur ek real goal hai.
+              Aap is journey ka hissa ban sakte hain — chahe ₹1 se hi kyun na ho.
             </p>
           </div>
         </div>

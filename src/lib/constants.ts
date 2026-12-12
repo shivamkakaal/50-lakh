@@ -1,9 +1,31 @@
 import type { Level, DonationButton, SmartSuggestion, CharacterDialogue } from './types';
 
+// ─── Identity, Contact & Social Configuration ───
+export const CREATOR_NAME = 'Shivam';
+export const CREATOR_LOCATION = 'Kathua (J&K)';
+export const CREATOR_BUSINESS = 'Premium General Store / Kathua Fresh';
+export const CREATOR_INTRO =
+  'Main Shivam, Kathua (J&K) se. Premium General Store / Kathua Fresh chalata hoon.';
+
+export const WHATSAPP_NUMBER = '917006506721';
+export const WHATSAPP_DISPLAY = '+91 70065 06721';
+export const INSTAGRAM_HANDLES = [
+  { handle: '@kathua_fresh', url: 'https://instagram.com/kathua_fresh' },
+  { handle: '@shivam.raw2real', url: 'https://instagram.com/shivam.raw2real' },
+];
+
+export function getWhatsAppUrl(message: string): string {
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+}
+
 // ─── UPI Configuration ───
-export const UPI_ID = 'placeholder@ybl'; // TODO: Replace with real UPI ID
+export const UPI_ID = '7006506721@jkb';
+export const UPI_QR_IMAGE = '/donation/upi-qr.png';
 export const UPI_NAME = 'Mission 50 Lakh';
 export const TOTAL_GOAL = 5000000; // ₹50,00,000
+
+// ─── Fixed Level 1 Deadline (Dec 13, 2026 23:59:59 IST) ───
+export const LEVEL_1_DEADLINE = '2026-12-13T23:59:59+05:30';
 
 // ─── Level Definitions (PRD Section 4) ───
 export const LEVELS: Omit<Level, 'id' | 'collected_amount' | 'deadline' | 'status' | 'sponsor_donor_id'>[] = [
@@ -31,24 +53,58 @@ export const LEVELS: Omit<Level, 'id' | 'collected_amount' | 'deadline' | 'statu
   { level_number: 17, name: 'Mission Complete', hindi_name: 'मिशन पूरा', target_amount: 5000000, phase: 'final', emotional_context: '₹50,00,000. Loan paid. Family free.' },
 ];
 
-// ─── Donation Buttons (PRD Section 7) ───
+// ─── Donation Buttons (PRD Section 7 + Rewards) ───
 export const DONATION_BUTTONS: DonationButton[] = [
-  { amount: 1, message: 'Shuruaat yahin se hoti hai 🙏' },
-  { amount: 5, message: 'Aap jaise log hope zinda rakhte hain 💙' },
-  { amount: 10, message: 'Meaningful step liya hai' },
-  { amount: 50, message: 'Aaj ka ek zaroori kharch cover hoga', badge: 'most-popular' },
-  { amount: 100, label: 'Official Supporter 🙏', message: '= 1 day expense support', badge: 'recommended' },
-  { amount: 500, message: 'Backbone 💪' },
-  { amount: 1000, message: 'Strong push ❤️' },
-  { amount: 5000, message: 'Life Saver 🔥' },
+  {
+    amount: 1,
+    reward: 'Leaderboard naam + dhanyavaad reel mein zikr',
+    message: 'Shuruaat yahin se hoti hai 🙏',
+  },
+  {
+    amount: 5,
+    reward: 'Leaderboard naam + dhanyavaad reel mein zikr',
+    message: 'Aap jaise log umeed zinda rakhte hain 💙',
+  },
+  {
+    amount: 10,
+    reward: 'Leaderboard naam + dhanyavaad reel mein zikr',
+    message: 'Ek meaningful kadam liya hai 🙏',
+  },
+  {
+    amount: 49,
+    reward: 'Aapki dukaan/kaam ki Story promotion',
+    message: 'Aapke business ki Story promotion + dil se shukriya 🌟',
+    badge: 'most-popular',
+  },
+  {
+    amount: 100,
+    label: 'Official Supporter 🙏',
+    reward: 'Leaderboard + Story promotion',
+    message: 'Aap ab Official Supporter ban gaye hain 🙏',
+    badge: 'recommended',
+  },
+  {
+    amount: 199,
+    reward: 'Business ki poori Reel bana kar promotion',
+    message: 'Aapke business ki poori Reel promotion milegi 🎬',
+  },
+  {
+    amount: 500,
+    reward: 'Poori Reel promotion + special zikr',
+    message: 'Aap is mission ki backbone hain 💪',
+  },
+  {
+    amount: 1000,
+    reward: 'Reel promotion + top supporter spotlight',
+    message: 'Bahut bada sahara diya aapne ❤️',
+  },
 ];
 
 // ─── Smart Suggestion Engine (PRD Section 7) ───
 export const SMART_SUGGESTIONS: SmartSuggestion[] = [
-  { from_min: 1, from_max: 5, suggest_amount: 10, copy: 'Even ₹10 makes a bigger difference today 🙏' },
-  { from_min: 6, from_max: 10, suggest_amount: 50, copy: 'Most users choose ₹50 — aap bhi try kar sakte hain' },
-  { from_min: 11, from_max: 50, suggest_amount: 100, copy: '₹100 se aap Official Supporter ban jaate hain' },
-  { from_min: 51, from_max: 100, suggest_amount: 500, copy: '₹500 makes a real dent in this week\'s gap' },
+  { from_min: 1, from_max: 10, suggest_amount: 49, copy: '₹49 se aapki dukaan/kaam ki Story promotion bhi milegi 🌟' },
+  { from_min: 11, from_max: 49, suggest_amount: 100, copy: '₹100 se aap Official Supporter ban jaate hain 🙏' },
+  { from_min: 50, from_max: 100, suggest_amount: 199, copy: '₹199 mein aapke business ki poori Reel promotion banegi 🎬' },
 ];
 
 // ─── Character Dialogue Library (PRD Section 8) ───
@@ -76,14 +132,14 @@ export function getDialogue(amount: number): CharacterDialogue & { fatherImage: 
   }
   if (amount >= 50) {
     return {
-      father: 'Beta… log humare saath hain.',
-      son: 'Thank you. Aapne ek step aage badhaya.',
+      father: 'Beta… log hamare saath hain.',
+      son: 'Thank you. Aapne ek kadam aage badhaya.',
       fatherImage: 'https://placehold.co/400x400/0B1D2A/FFD54F?text=Father+Looks+Up'
     };
   }
   return {
     father: '…',
-    son: 'Shukriya. Har rupaya maayane rakhta hai.',
+    son: 'Shukriya. Har rupaya maayne rakhta hai.',
     fatherImage: 'https://placehold.co/400x400/0B1D2A/FFD54F?text=Father+Nods'
   };
 }
@@ -105,7 +161,7 @@ export const MOCK_CURRENT_LEVEL: Level = {
   hindi_name: 'शुरुआत',
   target_amount: 100,
   collected_amount: 0,
-  deadline: new Date(Date.now() + 1 * 24 * 60 * 60 * 1000).toISOString(),
+  deadline: LEVEL_1_DEADLINE,
   status: 'active',
   phase: 'trust',
   emotional_context: 'Pehla kadam. Shuruaat yahin se hoti hai.',

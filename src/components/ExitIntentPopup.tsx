@@ -90,8 +90,8 @@ export default function ExitIntentPopup() {
         </h3>
         
         <p style={{ fontSize: 16, color: 'rgba(255,255,255,0.8)', marginBottom: 24, fontStyle: 'italic', lineHeight: 1.5 }}>
-          "Shayad aapko lagta hai ki ek choti rakam se kya hoga. Par sach yeh hai ki, 
-          <strong style={{ color: 'var(--gold)', fontWeight: 600 }}> ₹10 bhi aaj humari bohot madad kar sakta hai.</strong>"
+          &quot;Shayad aapko lagta hai ki ek chhoti rakam se kya hoga. Par sach yeh hai ki,
+          <strong style={{ color: 'var(--gold)', fontWeight: 600 }}> ₹10 bhi aaj hamari bahut madad kar sakta hai.</strong>&quot;
         </p>
 
         <button 

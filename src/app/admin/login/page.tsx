@@ -2,12 +2,14 @@
 
 import { useState } from 'react';
 import { supabase } from '@/lib/supabase';
+import { useRouter } from 'next/navigation';
 
 export default function AdminLogin() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const router = useRouter();
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
@@ -23,7 +25,7 @@ export default function AdminLogin() {
       setError(signInError.message);
       setLoading(false);
     } else {
-      window.location.href = '/admin'; // Redirect to admin dashboard
+      router.push('/admin'); // Redirect to admin dashboard
     }
   }
 

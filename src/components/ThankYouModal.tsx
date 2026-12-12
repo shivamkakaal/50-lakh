@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { getDialogue } from '@/lib/constants';
+import { getDialogue, getWhatsAppUrl } from '@/lib/constants';
 import { supabase } from '@/lib/supabase';
 
 interface ThankYouModalProps {
@@ -213,7 +213,7 @@ export default function ThankYouModal({ amount, onClose, transactionId }: ThankY
             </h2>
             
             <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.6)', fontStyle: 'italic', marginBottom: 32 }}>
-              "Ye sabko nahi milta. Par aapke support ne dil chhu liya."
+              &quot;Ye sabko nahi milta. Par aapke support ne dil chhu liya.&quot;
             </p>
 
             {/* Mock Audio Player */}
@@ -238,7 +238,7 @@ export default function ThankYouModal({ amount, onClose, transactionId }: ThankY
               
               {isPlaying && (
                 <p style={{ marginTop: 24, fontSize: 14, fontStyle: 'italic', color: 'rgba(255,255,255,0.8)', animation: 'fade-in 1s' }}>
-                  "Beta... aap jaise logo ki wajah se, is baap ki himmat nahi tooti hai. Aap jahan bhi ho, khush raho. Shukriya."
+                  &quot;Beta... aap jaise logon ki wajah se, is baap ki himmat nahi tooti hai. Aap jahan bhi ho, khush raho. Shukriya.&quot;
                 </p>
               )}
             </div>
@@ -351,9 +351,24 @@ export default function ThankYouModal({ amount, onClose, transactionId }: ThankY
               >
                 📷 Take Selfie / Choose Photo
               </button>
-              <p style={{ fontSize: 10, color: 'rgba(255,255,255,0.25)', marginTop: 8, textAlign: 'center', marginBottom: 0 }}>
-                (Optional — bilkul skip bhi kar sakte hain)
+              <p style={{ fontSize: 10, color: 'rgba(255,255,255,0.35)', marginTop: 8, textAlign: 'center', marginBottom: 8 }}>
+                (Upload nahi ho sakta toh neeche WhatsApp par bhej sakte hain)
               </p>
+              <a
+                href={getWhatsAppUrl(`Hi Shivam, maine ₹${amount} support kiya hai. Wall of Love ke liye apna naam aur photo bhej raha/rahi hoon:`)}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  display: 'block',
+                  textAlign: 'center',
+                  fontSize: 12,
+                  color: '#68D391',
+                  textDecoration: 'underline',
+                  fontWeight: 600,
+                }}
+              >
+                📲 Photo WhatsApp par bhejo
+              </a>
             </>
           ) : (
             <div style={{ textAlign: 'center' }}>

@@ -268,13 +268,31 @@ export default function LevelProgress({ level }: LevelProgressProps) {
               <p style={{
                 textAlign: 'center',
                 fontSize: 11,
-                color: 'rgba(255,255,255,0.3)',
+                color: 'rgba(255,255,255,0.4)',
                 fontFamily: 'var(--font-mono)',
                 letterSpacing: 1,
                 textTransform: 'uppercase',
-                marginBottom: 8,
+                marginBottom: 4,
               }}>
                 ⏰ Time Remaining
+              </p>
+              <p style={{
+                textAlign: 'center',
+                fontSize: 11,
+                color: 'var(--gold)',
+                fontFamily: 'var(--font-mono)',
+                marginBottom: 10,
+              }}>
+                Deadline:{' '}
+                {new Date(level.deadline).toLocaleString('en-IN', {
+                  day: 'numeric',
+                  month: 'short',
+                  year: 'numeric',
+                  hour: '2-digit',
+                  minute: '2-digit',
+                  timeZone: 'Asia/Kolkata',
+                })}{' '}
+                IST
               </p>
               <CountdownTimer deadline={level.deadline} />
             </div>

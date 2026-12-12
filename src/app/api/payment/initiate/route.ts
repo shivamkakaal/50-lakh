@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
 import { StandardCheckoutClient, Env, StandardCheckoutPayRequest } from '@phonepe-pg/pg-sdk-node';
-import crypto from 'crypto';
 
 const CLIENT_ID = process.env.PHONEPE_CLIENT_ID || process.env.PHONEPE_MERCHANT_ID!;
 const CLIENT_SECRET = process.env.PHONEPE_CLIENT_SECRET || process.env.PHONEPE_SALT_KEY!;
@@ -23,6 +22,13 @@ export async function POST(req: Request) {
     const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || new URL(req.url).origin;
     const redirectUrl = `${baseUrl}/donation/api/payment/callback?id=${merchantOrderId}`;
 
+    if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+      return NextResponse.json(
+        { error: 'Supabase environment variables are missing on the server.' },
+        { status: 500 }
+      );
+    }
+
     // 1. Insert pending donation record in Supabase
     const { error: dbError } = await supabase.from('donations').insert([{
       amount,
@@ -37,7 +43,15 @@ export async function POST(req: Request) {
 
     if (dbError) {
       console.error('Database Error:', dbError);
-      return NextResponse.json({ error: `Database Error: ${dbError.message}` }, { status: 500 });
+      const isFetchFail = dbError.message?.toLowerCase().includes('fetch failed');
+      return NextResponse.json(
+        {
+          error: isFetchFail
+            ? 'Database se connection nahi ho pa raha (Supabase project paused ya network blocked ho sakta hai). Kripya neeche Direct UPI QR / ID se support karein.'
+            : `Database Error: ${dbError.message}`,
+        },
+        { status: 500 }
+      );
     }
 
     // 2. Initialize PhonePe SDK Client
@@ -59,9 +73,9 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: `PhonePe SDK Error: No redirect URL returned.` }, { status: 500 });
     }
 
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Payment Initiation Error:', error);
-    const errMsg = error.message || JSON.stringify(error);
+    const errMsg = error instanceof Error ? error.message : JSON.stringify(error);
     return NextResponse.json({ error: `Server Error: ${errMsg}` }, { status: 500 });
   }
 }

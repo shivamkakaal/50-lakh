@@ -254,7 +254,7 @@ p {
 /* ═══════════════ DONATION GRID ═══════════════ */
 .donation-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 10px;
 }
 
@@ -263,11 +263,16 @@ p {
   background: var(--navy-mid);
   border: 1.5px solid rgba(255,255,255,0.1);
   border-radius: var(--radius-md);
-  padding: 14px 8px;
+  padding: 14px 10px;
   text-align: center;
   cursor: pointer;
   transition: all 0.2s;
   -webkit-tap-highlight-color: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
 }
 
 .donation-btn:hover,
@@ -292,8 +297,16 @@ p {
 .donation-btn .label {
   font-size: 10px;
   color: var(--gold);
-  margin-top: 4px;
   font-style: italic;
+  display: block;
+}
+
+.donation-btn .reward-line {
+  font-family: var(--font-display);
+  font-size: 11px;
+  line-height: 1.3;
+  color: rgba(255,255,255,0.68);
+  display: block;
 }
 
 .donation-btn .badge-tag {
@@ -722,6 +735,10 @@ body.failed-state {
     max-width: 720px;
     padding: 0 40px;
   }
+
+  .donation-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 
 /* ─── Scrollbar ─── */
@@ -735,3 +752,17 @@ body.failed-state {
   background: rgba(255,213,79,0.3);
   color: var(--white);
 }
+
+/* ═══════════════ LEDGER PAGE SPECIFIC ═══════════════ */
+.ledger-controls-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 768px) {
+  .ledger-controls-grid {
+    grid-template-columns: 2fr 1fr 1fr;
+  }
+}
+

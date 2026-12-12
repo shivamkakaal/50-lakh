@@ -6,6 +6,7 @@ import HeroSection from '@/components/HeroSection';
 import StorySection from '@/components/StorySection';
 import LevelProgress from '@/components/LevelProgress';
 import DonationWidget from '@/components/DonationWidget';
+import ServicesSection from '@/components/ServicesSection';
 import ActivityFeed from '@/components/ActivityFeed';
 import ThankYouModal from '@/components/ThankYouModal';
 import TrustFooter from '@/components/TrustFooter';
@@ -15,7 +16,7 @@ import SupporterGallery from '@/components/SupporterGallery';
 import DailyLogs from '@/components/DailyLogs';
 import ExitIntentPopup from '@/components/ExitIntentPopup';
 import { supabase, fetchCurrentLevel, fetchActivityFeed, fetchTotalStats, insertDonation } from '@/lib/supabase';
-import { MOCK_CURRENT_LEVEL, MOCK_STREAK_DAY } from '@/lib/constants';
+import { LEVEL_1_DEADLINE, MOCK_CURRENT_LEVEL, MOCK_STREAK_DAY } from '@/lib/constants';
 import type { Level, ActivityFeedItem } from '@/lib/types';
 
 function HomeContent() {
@@ -39,7 +40,17 @@ function HomeContent() {
           fetchTotalStats()
         ]);
 
-        if (levelData) setCurrentLevel(levelData as Level);
+        if (levelData) {
+          const typedLevel = levelData as Level;
+          // Ensure Level 1 uses the fixed real deadline if DB still holds an older/past seed timestamp
+          if (
+            typedLevel.level_number === 1 &&
+            new Date(typedLevel.deadline).getTime() < new Date('2026-12-12T00:00:00+05:30').getTime()
+          ) {
+            typedLevel.deadline = LEVEL_1_DEADLINE;
+          }
+          setCurrentLevel(typedLevel);
+        }
         if (feedData) setActivityFeed(feedData as ActivityFeedItem[]);
         if (statsData) {
           setTotalCollected(statsData.totalCollected);
@@ -145,7 +156,9 @@ function HomeContent() {
       <DonationWidget
         onDonationComplete={handleDonationComplete}
         levelName={currentLevel.name}
+        levelId={currentLevel.id !== 'mock-level-1' ? currentLevel.id : undefined}
       />
+      <ServicesSection />
       <DailyLogs />
       <SupporterGallery />
       <ActivityFeed items={activityFeed} />

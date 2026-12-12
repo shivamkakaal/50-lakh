@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
+import { getWhatsAppUrl } from '@/lib/constants';
 
 interface Supporter {
   name: string;
@@ -56,6 +57,10 @@ export default function SupporterGallery() {
     return () => { supabase.removeChannel(channel); };
   }, []);
 
+  const whatsappPhotoUrl = getWhatsAppUrl(
+    'Hi Shivam, main Mission 50 Lakh ka supporter hoon. Wall of Love ke liye apna naam aur photo bhej raha/rahi hoon:'
+  );
+
   if (supporters.length === 0) {
     return (
       <section className="section" style={{ background: 'var(--navy)' }} id="supporter-gallery">
@@ -63,12 +68,22 @@ export default function SupporterGallery() {
           <span className="section-label">Wall of Love</span>
           <h2 className="section-title">Supporter Gallery</h2>
           <div className="section-divider" style={{ margin: '0 auto' }} />
-          <div style={{ marginTop: '32px', padding: '32px', background: 'rgba(255,255,255,0.02)', borderRadius: '16px', border: '1px dashed rgba(255,255,255,0.1)' }}>
-            <p style={{ fontSize: '40px', margin: '0 0 16px' }}>📸</p>
-            <h3 style={{ fontSize: '20px', color: 'white', marginBottom: '8px' }}>Be the First!</h3>
-            <p style={{ color: 'rgba(255,255,255,0.5)', maxWidth: '400px', margin: '0 auto' }}>
-              Donate and share your selfie to appear on the Wall of Love. Show the world you support this mission.
+          <div style={{ marginTop: '32px', padding: '28px 20px', background: 'rgba(255,255,255,0.02)', borderRadius: '16px', border: '1px dashed rgba(255,255,255,0.12)' }}>
+            <p style={{ fontSize: '40px', margin: '0 0 12px' }}>📸</p>
+            <h3 style={{ fontSize: '20px', color: 'white', marginBottom: '8px' }}>Pehle Supporter Bano!</h3>
+            <p style={{ color: 'rgba(255,255,255,0.65)', maxWidth: '400px', margin: '0 auto 18px', fontSize: '14px', lineHeight: 1.6 }}>
+              Support karne ke baad apna naam aur photo Wall of Love par lagwane ke liye WhatsApp par bhejein.
+              Agar upload nahi ho sakta toh seedha <strong style={{ color: 'var(--gold)' }}>Photo WhatsApp par bhejo</strong>.
             </p>
+            <a
+              href={whatsappPhotoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-gold"
+              style={{ fontSize: '14px', padding: '12px 22px' }}
+            >
+              📲 Photo WhatsApp par bhejo
+            </a>
           </div>
         </div>
       </section>
@@ -182,11 +197,33 @@ export default function SupporterGallery() {
                   WebkitBoxOrient: 'vertical',
                   overflow: 'hidden'
                 }}>
-                  "{s.message}"
+                  &quot;{s.message}&quot;
                 </p>
               )}
             </div>
           ))}
+        </div>
+
+        <div style={{
+          marginTop: '24px',
+          padding: '16px',
+          background: 'rgba(255,213,79,0.05)',
+          borderRadius: '12px',
+          border: '1px dashed rgba(255,213,79,0.25)',
+          textAlign: 'center',
+        }}>
+          <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.75)', marginBottom: '12px' }}>
+            Apna naam aur photo Wall of Love par lagwana hai? Upload nahi ho sakta toh Photo WhatsApp par bhejo.
+          </p>
+          <a
+            href={whatsappPhotoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-outline"
+            style={{ fontSize: '13px', padding: '10px 18px' }}
+          >
+            📲 Photo WhatsApp par bhejo
+          </a>
         </div>
 
         <style jsx>{`

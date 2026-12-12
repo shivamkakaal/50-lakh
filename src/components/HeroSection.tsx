@@ -1,7 +1,13 @@
 'use client';
 
 import ProgressBar from './ProgressBar';
-import { TOTAL_GOAL } from '@/lib/constants';
+import {
+  TOTAL_GOAL,
+  CREATOR_INTRO,
+  CREATOR_NAME,
+  CREATOR_LOCATION,
+  CREATOR_BUSINESS,
+} from '@/lib/constants';
 
 interface HeroSectionProps {
   totalCollected: number;
@@ -30,7 +36,7 @@ export default function HeroSection({ totalCollected, totalSupporters, streakDay
       <div className="container" style={{ position: 'relative' }}>
         {/* Streak Badge */}
         {streakDay > 0 && (
-          <div className="animate-fadeIn" style={{ marginBottom: 20 }}>
+          <div className="animate-fadeIn" style={{ marginBottom: 16 }}>
             <span className="badge badge-gold">
               🔥 Day {streakDay} of showing up
             </span>
@@ -38,7 +44,7 @@ export default function HeroSection({ totalCollected, totalSupporters, streakDay
         )}
 
         {/* Headline */}
-        <h1 className="animate-slideUp" style={{ marginBottom: 12 }}>
+        <h1 className="animate-slideUp" style={{ marginBottom: 12, paddingRight: 110 }}>
           ₹50,00,000 Loan.
           <br />
           <span style={{ color: 'var(--gold)' }}>1 Son. 1 Mission.</span>
@@ -46,13 +52,46 @@ export default function HeroSection({ totalCollected, totalSupporters, streakDay
 
         <p className="animate-slideUp delay-100" style={{
           fontSize: 16,
-          color: 'rgba(255,255,255,0.6)',
+          color: 'rgba(255,255,255,0.65)',
           fontStyle: 'italic',
-          marginBottom: 32,
-          maxWidth: 300,
+          marginBottom: 16,
+          maxWidth: 320,
         }}>
-          Join my journey to save my family
+          Mere papa ke loan ko chukane aur family ko azaad karne ka safar
         </p>
+
+        {/* Identity Card (No face/photo — name, place & work only) */}
+        <div className="animate-fadeIn delay-100" style={{
+          background: 'rgba(255,213,79,0.06)',
+          border: '1px solid rgba(255,213,79,0.2)',
+          borderRadius: 'var(--radius-md)',
+          padding: '12px 16px',
+          marginBottom: 24,
+        }}>
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+            flexWrap: 'wrap',
+            marginBottom: 4,
+          }}>
+            <span className="mono" style={{ fontSize: 11, color: 'var(--gold)', letterSpacing: 1, textTransform: 'uppercase' }}>
+              📍 {CREATOR_NAME} · {CREATOR_LOCATION}
+            </span>
+            <span style={{
+              fontSize: 11,
+              background: 'rgba(255,255,255,0.06)',
+              color: 'rgba(255,255,255,0.75)',
+              padding: '2px 8px',
+              borderRadius: '9999px',
+            }}>
+              🏪 {CREATOR_BUSINESS}
+            </span>
+          </div>
+          <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.88)', margin: 0, lineHeight: 1.5 }}>
+            {CREATOR_INTRO}
+          </p>
+        </div>
 
         {/* Characters placeholder */}
         <div className="animate-fadeIn delay-200" style={{
@@ -133,16 +172,27 @@ export default function HeroSection({ totalCollected, totalSupporters, streakDay
           </button>
         </div>
 
-        {/* Scroll hint */}
-        <p style={{
-          textAlign: 'center',
-          marginTop: 24,
-          fontSize: 13,
-          color: 'rgba(255,255,255,0.3)',
-          marginBottom: 0,
-        }}>
-          ↓ Read the full story
-        </p>
+        {/* Scroll hint -> Smooth scroll to Story */}
+        <div style={{ textAlign: 'center', marginTop: 20 }}>
+          <button
+            type="button"
+            onClick={() => document.getElementById('story')?.scrollIntoView({ behavior: 'smooth' })}
+            style={{
+              background: 'transparent',
+              border: '1px solid rgba(255,213,79,0.25)',
+              borderRadius: '9999px',
+              padding: '8px 18px',
+              fontSize: 13,
+              color: 'var(--gold)',
+              cursor: 'pointer',
+              fontFamily: 'var(--font-display)',
+              fontWeight: 500,
+              transition: 'all 0.2s',
+            }}
+          >
+            ↓ Read the full story
+          </button>
+        </div>
       </div>
     </section>
   );
