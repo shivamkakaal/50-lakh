@@ -7,6 +7,7 @@ import {
   SMART_SUGGESTIONS,
   UPI_ID,
   UPI_QR_IMAGE,
+  UPI_PAYEE_NAME,
   UPI_NAME,
   TOTAL_GOAL,
   getDialogue,
@@ -106,6 +107,10 @@ export default function DonationWidget({
       alert('Kripya sahi amount (₹1 ya zyada) daalein.');
       return;
     }
+    if (!upiClaimUtr.trim() || upiClaimUtr.trim().length < 6) {
+      alert('UTR / UPI Reference Number compulsory hai (kam se kam 6 characters daalein).');
+      return;
+    }
     setUpiClaimSaving(true);
     try {
       const res = await fetch('/donation/api/upi/claim', {
@@ -174,14 +179,14 @@ export default function DonationWidget({
           <ProgressBar current={totalCollected} total={TOTAL_GOAL} minLabel="₹1" height={10} />
         </div>
 
-        {/* Rewards Section */}
+        {/* Rewards Section (All tiers including ₹100 / ₹500 / ₹1K) */}
         <div
           style={{
             background: 'rgba(255,213,79,0.06)',
             border: '1px solid rgba(255,213,79,0.22)',
             borderRadius: 'var(--radius-md)',
             padding: '16px',
-            marginBottom: 20,
+            marginBottom: 16,
           }}
         >
           <p
@@ -194,7 +199,7 @@ export default function DonationWidget({
               marginBottom: 10,
             }}
           >
-            🎁 Supporter Rewards
+            🎁 Saare Supporter Rewards
           </p>
           <ul
             style={{
@@ -203,7 +208,7 @@ export default function DonationWidget({
               flexDirection: 'column',
               gap: 8,
               fontSize: 13,
-              color: 'rgba(255,255,255,0.85)',
+              color: 'rgba(255,255,255,0.88)',
               lineHeight: 1.5,
             }}
           >
@@ -214,7 +219,16 @@ export default function DonationWidget({
               <strong style={{ color: 'var(--gold)' }}>₹49:</strong> Aapki dukaan/kaam ki Story promotion
             </li>
             <li>
+              <strong style={{ color: 'var(--gold)' }}>₹100:</strong> Official Supporter badge + Leaderboard + Story promotion
+            </li>
+            <li>
               <strong style={{ color: 'var(--gold)' }}>₹199:</strong> Aapke business ki poori Reel bana kar promotion
+            </li>
+            <li>
+              <strong style={{ color: 'var(--gold)' }}>₹500:</strong> Poori Reel promotion + Special shoutout &amp; zikr
+            </li>
+            <li>
+              <strong style={{ color: 'var(--gold)' }}>₹1,000 (₹1K)+:</strong> Reel promotion + Top Supporter Spotlight
             </li>
             <li>
               <strong style={{ color: 'var(--gold)' }}>Services:</strong> Video editing aur Website banane ki service bhi available hai —{' '}
@@ -228,6 +242,28 @@ export default function DonationWidget({
               </a>
             </li>
           </ul>
+        </div>
+
+        {/* 4-Step Payment Guide */}
+        <div
+          id="payment-guide"
+          style={{
+            background: 'rgba(255,255,255,0.03)',
+            border: '1px solid rgba(255,255,255,0.1)',
+            borderRadius: 'var(--radius-md)',
+            padding: '14px 16px',
+            marginBottom: 18,
+          }}
+        >
+          <p className="mono" style={{ fontSize: 11, color: 'var(--gold)', letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: 8 }}>
+            📖 Payment Guide (4 Aasan Steps)
+          </p>
+          <ol style={{ paddingLeft: 18, margin: 0, display: 'flex', flexDirection: 'column', gap: 5, fontSize: 13, color: 'rgba(255,255,255,0.82)', lineHeight: 1.45 }}>
+            <li><strong style={{ color: 'white' }}>Amount chuno</strong> (neeche buttons se ya custom amount)</li>
+            <li><strong style={{ color: 'white' }}>UPI se pay karo</strong> (Payee Name: <strong style={{ color: 'var(--gold)' }}>{UPI_PAYEE_NAME}</strong>)</li>
+            <li><strong style={{ color: 'white' }}>Screenshot / UTR WhatsApp par bhejo</strong> ya neeche UTR form submit karo (UTR compulsory hai)</li>
+            <li><strong style={{ color: 'white' }}>Aapka naam Public Ledger mein aayega</strong> aur Total UPI Collected mein judega</li>
+          </ol>
         </div>
 
         {/* Amount Grid with 1-line reward under every button */}
@@ -443,11 +479,14 @@ export default function DonationWidget({
               letterSpacing: 1.5,
               textTransform: 'uppercase',
               display: 'block',
-              marginBottom: 12,
+              marginBottom: 6,
             }}
           >
             📲 Direct UPI Support · {UPI_NAME}
           </span>
+          <p style={{ fontSize: 12.5, color: 'rgba(255,255,255,0.8)', marginBottom: 12 }}>
+            UPI App mein dikhne wala Payee Name: <strong style={{ color: 'var(--gold)' }}>{UPI_PAYEE_NAME}</strong>
+          </p>
 
           {UPI_QR_IMAGE ? (
             <div style={{ marginBottom: 12 }}>
@@ -618,7 +657,9 @@ export default function DonationWidget({
                 />
                 <input
                   type="text"
-                  placeholder="UPI Ref / UTR Number (Optional)"
+                  required
+                  minLength={6}
+                  placeholder="12-digit UPI Ref / UTR Number (Compulsory)*"
                   value={upiClaimUtr}
                   onChange={(e) => setUpiClaimUtr(e.target.value)}
                   maxLength={32}
@@ -626,7 +667,7 @@ export default function DonationWidget({
                     width: '100%',
                     padding: '10px 12px',
                     background: 'var(--navy-mid)',
-                    border: '1px solid rgba(255,255,255,0.18)',
+                    border: '1px solid rgba(255,213,79,0.35)',
                     color: 'white',
                     borderRadius: 8,
                     fontSize: 13,
@@ -641,6 +682,17 @@ export default function DonationWidget({
                 >
                   {upiClaimSaving ? 'Saving...' : 'Submit UPI Payment Details →'}
                 </button>
+                <a
+                  href={getWhatsAppUrl(
+                    `Hi Shivam Gupta, maine ₹${upiClaimAmount || activeAmount || ''} UPI (${UPI_ID}) par pay kiya hai. Mera UTR: ${upiClaimUtr || 'screenshot attach kar raha hoon'}`
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-outline"
+                  style={{ padding: '9px 14px', fontSize: 12.5, width: '100%', borderColor: 'rgba(72,187,120,0.5)', color: '#68D391' }}
+                >
+                  💬 Screenshot / UTR WhatsApp par bhejo
+                </a>
               </form>
             )}
           </div>

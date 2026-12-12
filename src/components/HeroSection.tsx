@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import ProgressBar from './ProgressBar';
 import {
   TOTAL_GOAL,
@@ -7,6 +8,10 @@ import {
   CREATOR_NAME,
   CREATOR_LOCATION,
   CREATOR_BUSINESS,
+  UPI_ID,
+  UPI_QR_IMAGE,
+  UPI_PAYEE_NAME,
+  INSTAGRAM_HANDLES,
 } from '@/lib/constants';
 
 interface HeroSectionProps {
@@ -17,10 +22,18 @@ interface HeroSectionProps {
 }
 
 export default function HeroSection({ totalCollected, totalSupporters, streakDay, onSupportClick }: HeroSectionProps) {
+  const [upiCopied, setUpiCopied] = useState(false);
   const percentage = ((totalCollected / TOTAL_GOAL) * 100).toFixed(1);
+  const mainInstagram = INSTAGRAM_HANDLES[0];
+
+  function handleCopyUpi() {
+    navigator.clipboard.writeText(UPI_ID);
+    setUpiCopied(true);
+    setTimeout(() => setUpiCopied(false), 2000);
+  }
 
   return (
-    <section className="section" style={{ paddingTop: 40, paddingBottom: 48, position: 'relative', overflow: 'hidden' }}>
+    <section className="section" style={{ paddingTop: 28, paddingBottom: 40, position: 'relative', overflow: 'hidden' }}>
       {/* Background glow */}
       <div style={{
         position: 'absolute',
@@ -34,39 +47,45 @@ export default function HeroSection({ totalCollected, totalSupporters, streakDay
       }} />
 
       <div className="container" style={{ position: 'relative' }}>
-        {/* Streak Badge */}
-        {streakDay > 0 && (
-          <div className="animate-fadeIn" style={{ marginBottom: 16 }}>
+        {/* Top Row: Streak + @mission50lakhinr Instagram */}
+        <div className="animate-fadeIn" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 14, paddingRight: 110 }}>
+          {streakDay > 0 && (
             <span className="badge badge-gold">
-              🔥 Day {streakDay} of showing up
+              🔥 Day {streakDay}
             </span>
-          </div>
-        )}
+          )}
+          {mainInstagram && (
+            <a
+              href={mainInstagram.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="badge"
+              style={{
+                background: 'rgba(255,255,255,0.06)',
+                color: 'var(--gold)',
+                border: '1px solid rgba(255,213,79,0.28)',
+                textDecoration: 'none',
+              }}
+            >
+              📸 {mainInstagram.handle}
+            </a>
+          )}
+        </div>
 
         {/* Headline */}
-        <h1 className="animate-slideUp" style={{ marginBottom: 12, paddingRight: 110 }}>
+        <h1 className="animate-slideUp" style={{ marginBottom: 10, paddingRight: 110 }}>
           ₹50,00,000 Loan.
           <br />
           <span style={{ color: 'var(--gold)' }}>1 Son. 1 Mission.</span>
         </h1>
 
-        <p className="animate-slideUp delay-100" style={{
-          fontSize: 16,
-          color: 'rgba(255,255,255,0.65)',
-          fontStyle: 'italic',
-          marginBottom: 16,
-          maxWidth: 320,
-        }}>
-          Mere papa ke loan ko chukane aur family ko azaad karne ka safar
-        </p>
-
-        {/* Identity Card (No face/photo — name, place & work only) */}
+        {/* Identity Card (Shivam Gupta · DH Road, Kathua · No face photo) */}
         <div className="animate-fadeIn delay-100" style={{
           background: 'rgba(255,213,79,0.06)',
           border: '1px solid rgba(255,213,79,0.2)',
           borderRadius: 'var(--radius-md)',
-          padding: '12px 16px',
-          marginBottom: 24,
+          padding: '10px 14px',
+          marginBottom: 16,
         }}>
           <div style={{
             display: 'flex',
@@ -75,68 +94,98 @@ export default function HeroSection({ totalCollected, totalSupporters, streakDay
             flexWrap: 'wrap',
             marginBottom: 4,
           }}>
-            <span className="mono" style={{ fontSize: 11, color: 'var(--gold)', letterSpacing: 1, textTransform: 'uppercase' }}>
+            <span className="mono" style={{ fontSize: 11, color: 'var(--gold)', letterSpacing: 0.5, textTransform: 'uppercase' }}>
               📍 {CREATOR_NAME} · {CREATOR_LOCATION}
             </span>
             <span style={{
               fontSize: 11,
               background: 'rgba(255,255,255,0.06)',
-              color: 'rgba(255,255,255,0.75)',
+              color: 'rgba(255,255,255,0.8)',
               padding: '2px 8px',
               borderRadius: '9999px',
             }}>
               🏪 {CREATOR_BUSINESS}
             </span>
           </div>
-          <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.88)', margin: 0, lineHeight: 1.5 }}>
+          <p style={{ fontSize: 13.5, color: 'rgba(255,255,255,0.9)', margin: 0, lineHeight: 1.45 }}>
             {CREATOR_INTRO}
           </p>
         </div>
 
-        {/* Characters placeholder */}
-        <div className="animate-fadeIn delay-200" style={{
+        {/* First-Screen QR + UPI ID + Copy Card */}
+        <div className="animate-slideUp delay-200" style={{
+          background: 'var(--navy-mid)',
+          border: '1.5px solid rgba(255,213,79,0.32)',
+          borderRadius: 'var(--radius-lg)',
+          padding: '14px',
+          marginBottom: 16,
           display: 'flex',
-          justifyContent: 'center',
-          gap: 24,
-          marginBottom: 32,
+          alignItems: 'center',
+          gap: 14,
+          flexWrap: 'wrap',
         }}>
-          <div className="animate-float" style={{
-            width: 80,
-            height: 100,
-            background: 'rgba(255,255,255,0.04)',
-            borderRadius: 'var(--radius-lg)',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            border: '1px solid rgba(255,255,255,0.06)',
+          <div style={{
+            background: '#FFFFFF',
+            padding: 6,
+            borderRadius: 10,
+            flexShrink: 0,
+            margin: '0 auto',
           }}>
-            <span style={{ fontSize: 40 }}>👨‍🦳</span>
-            <span style={{ fontSize: 10, color: 'rgba(255,255,255,0.4)', fontFamily: 'var(--font-mono)', marginTop: 4 }}>Papa</span>
+            <img
+              src={UPI_QR_IMAGE}
+              alt="Mission 50 Lakh UPI QR Code"
+              style={{ width: 104, height: 104, objectFit: 'contain', display: 'block' }}
+            />
           </div>
-          <div className="animate-float delay-200" style={{
-            width: 80,
-            height: 100,
-            background: 'rgba(255,255,255,0.04)',
-            borderRadius: 'var(--radius-lg)',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            border: '1px solid rgba(255,255,255,0.06)',
-          }}>
-            <span style={{ fontSize: 40 }}>👨</span>
-            <span style={{ fontSize: 10, color: 'rgba(255,255,255,0.4)', fontFamily: 'var(--font-mono)', marginTop: 4 }}>Beta</span>
+
+          <div style={{ flex: 1, minWidth: 180 }}>
+            <span className="mono" style={{ fontSize: 10, color: 'var(--gold)', textTransform: 'uppercase', letterSpacing: 1, display: 'block', marginBottom: 4 }}>
+              📲 Scan karke support karo
+            </span>
+            <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.82)', margin: '0 0 8px', lineHeight: 1.4 }}>
+              UPI Payee Name: <strong style={{ color: 'white' }}>{UPI_PAYEE_NAME}</strong>
+            </p>
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              background: 'var(--navy)',
+              border: '1px solid rgba(255,255,255,0.12)',
+              borderRadius: 8,
+              padding: '7px 10px',
+            }}>
+              <span className="mono" style={{ fontSize: 12.5, color: 'white', flex: 1, wordBreak: 'break-all' }}>
+                {UPI_ID}
+              </span>
+              <button
+                type="button"
+                onClick={handleCopyUpi}
+                style={{
+                  background: upiCopied ? '#2E7D32' : 'var(--gold)',
+                  color: upiCopied ? 'white' : 'var(--navy)',
+                  border: 'none',
+                  borderRadius: 6,
+                  padding: '6px 10px',
+                  fontSize: 11.5,
+                  fontWeight: 700,
+                  fontFamily: 'var(--font-display)',
+                  cursor: 'pointer',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {upiCopied ? '✓ Copied' : '📋 Copy'}
+              </button>
+            </div>
           </div>
         </div>
 
         {/* Progress: Total UPI Payment Collected + ₹1 to ₹50,00,000 Bar */}
         <div className="animate-slideUp delay-300" style={{
-          marginBottom: 16,
+          marginBottom: 14,
           background: 'rgba(255,255,255,0.03)',
           border: '1px solid rgba(255,213,79,0.18)',
           borderRadius: 'var(--radius-md)',
-          padding: '14px 16px',
+          padding: '12px 14px',
         }}>
           <div style={{
             display: 'flex',
@@ -149,16 +198,16 @@ export default function HeroSection({ totalCollected, totalSupporters, streakDay
             <span className="mono" style={{ fontSize: 11, color: 'rgba(255,255,255,0.6)', textTransform: 'uppercase', letterSpacing: 1 }}>
               💳 Total UPI Payment Collected
             </span>
-            <span className="mono" style={{ fontSize: 20, fontWeight: 700, color: 'var(--gold)' }}>
+            <span className="mono" style={{ fontSize: 19, fontWeight: 700, color: 'var(--gold)' }}>
               ₹{totalCollected.toLocaleString('en-IN')}
             </span>
           </div>
-          <ProgressBar current={totalCollected} total={TOTAL_GOAL} minLabel="₹1" height={14} />
+          <ProgressBar current={totalCollected} total={TOTAL_GOAL} minLabel="₹1" height={12} />
           <p style={{
             textAlign: 'center',
-            fontSize: 12,
+            fontSize: 11.5,
             color: 'rgba(255,255,255,0.55)',
-            marginTop: 8,
+            marginTop: 6,
             marginBottom: 0,
           }}>
             Goal: <span className="mono" style={{ color: 'var(--gold)' }}>₹1 se ₹50,00,000</span> tak · Har rupaya live judta hai
@@ -170,13 +219,13 @@ export default function HeroSection({ totalCollected, totalSupporters, streakDay
           display: 'flex',
           justifyContent: 'center',
           gap: 16,
-          marginBottom: 28,
+          marginBottom: 18,
         }}>
-          <span className="mono" style={{ fontSize: 13, color: 'rgba(255,255,255,0.5)' }}>
+          <span className="mono" style={{ fontSize: 12.5, color: 'rgba(255,255,255,0.55)' }}>
             🙏 {totalSupporters} supporters
           </span>
           <span style={{ color: 'rgba(255,255,255,0.15)' }}>•</span>
-          <span className="mono" style={{ fontSize: 13, color: 'rgba(255,255,255,0.5)' }}>
+          <span className="mono" style={{ fontSize: 12.5, color: 'rgba(255,255,255,0.55)' }}>
             📊 {percentage}% raised
           </span>
         </div>
@@ -187,14 +236,14 @@ export default function HeroSection({ totalCollected, totalSupporters, streakDay
             className="btn btn-gold btn-full animate-pulse-glow"
             onClick={onSupportClick}
             id="hero-support-btn"
-            style={{ fontSize: 18, padding: '16px 32px' }}
+            style={{ fontSize: 17, padding: '15px 28px' }}
           >
             Support Now →
           </button>
         </div>
 
         {/* Scroll hint -> Smooth scroll to Story */}
-        <div style={{ textAlign: 'center', marginTop: 20 }}>
+        <div style={{ textAlign: 'center', marginTop: 14 }}>
           <button
             type="button"
             onClick={() => document.getElementById('story')?.scrollIntoView({ behavior: 'smooth' })}
@@ -202,13 +251,12 @@ export default function HeroSection({ totalCollected, totalSupporters, streakDay
               background: 'transparent',
               border: '1px solid rgba(255,213,79,0.25)',
               borderRadius: '9999px',
-              padding: '8px 18px',
-              fontSize: 13,
+              padding: '7px 16px',
+              fontSize: 12.5,
               color: 'var(--gold)',
               cursor: 'pointer',
               fontFamily: 'var(--font-display)',
               fontWeight: 500,
-              transition: 'all 0.2s',
             }}
           >
             ↓ Read the full story

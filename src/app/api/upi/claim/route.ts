@@ -16,7 +16,13 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Valid amount (kam se kam ₹1) daalein.' }, { status: 400 });
     }
 
-    const cleanUtr = (utr || '').trim() || `UPI_${Date.now()}`;
+    const cleanUtr = (utr || '').trim();
+    if (cleanUtr.length < 6) {
+      return NextResponse.json(
+        { error: 'UTR / UPI Reference Number compulsory hai (kam se kam 6 characters daalein).' },
+        { status: 400 }
+      );
+    }
 
     if (!isSupabaseConfigured) {
       return NextResponse.json(

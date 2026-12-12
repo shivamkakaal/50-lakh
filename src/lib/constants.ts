@@ -1,15 +1,16 @@
 import type { Level, DonationButton, SmartSuggestion, CharacterDialogue } from './types';
 
 // ─── Identity, Contact & Social Configuration ───
-export const CREATOR_NAME = 'Shivam';
-export const CREATOR_LOCATION = 'Kathua (J&K)';
+export const CREATOR_NAME = 'Shivam Gupta';
+export const CREATOR_LOCATION = 'DH Road, Kathua (J&K)';
 export const CREATOR_BUSINESS = 'Premium General Store / Kathua Fresh';
 export const CREATOR_INTRO =
-  'Main Shivam, Kathua (J&K) se. Premium General Store / Kathua Fresh chalata hoon.';
+  'Main Shivam Gupta, DH Road, Kathua (J&K) se. Premium General Store / Kathua Fresh chalata hoon.';
 
 export const WHATSAPP_NUMBER = '917006506721';
 export const WHATSAPP_DISPLAY = '+91 70065 06721';
 export const INSTAGRAM_HANDLES = [
+  { handle: '@mission50lakhinr', url: 'https://instagram.com/mission50lakhinr' },
   { handle: '@kathua_fresh', url: 'https://instagram.com/kathua_fresh' },
   { handle: '@shivam.raw2real', url: 'https://instagram.com/shivam.raw2real' },
 ];
@@ -21,6 +22,7 @@ export function getWhatsAppUrl(message: string): string {
 // ─── UPI Configuration ───
 export const UPI_ID = '7006506721@jkb';
 export const UPI_QR_IMAGE = '/donation/upi-qr.png';
+export const UPI_PAYEE_NAME = 'Premium General Store';
 export const UPI_NAME = 'Mission 50 Lakh';
 export const TOTAL_GOAL = 5000000; // ₹50,00,000
 

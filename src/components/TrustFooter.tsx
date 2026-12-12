@@ -63,7 +63,7 @@ export default function TrustFooter({ initialWithdrawals }: TrustFooterProps) {
   )}`;
 
   return (
-    <footer className="trust-footer" style={{ background: 'var(--navy-mid)', paddingTop: 40, paddingBottom: 48 }}>
+    <footer className="trust-footer" style={{ background: 'var(--navy-mid)', paddingTop: 40, paddingBottom: 96 }}>
       <div className="container">
         {/* Point 10: "Agar goal poora na ho to?" section */}
         <div

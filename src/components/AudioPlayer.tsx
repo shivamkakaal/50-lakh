@@ -78,9 +78,9 @@ export default function AudioPlayer() {
       <style jsx>{`
         .audio-btn {
           position: fixed;
-          bottom: 24px;
-          right: 24px;
-          z-index: 1000;
+          bottom: 78px;
+          right: 16px;
+          z-index: 960;
           background: rgba(10, 25, 47, 0.9);
           backdrop-filter: blur(8px);
           border: 1px solid rgba(255, 213, 79, 0.3);

@@ -11,6 +11,7 @@ import ActivityFeed from '@/components/ActivityFeed';
 import ThankYouModal from '@/components/ThankYouModal';
 import TrustFooter, { type Withdrawal } from '@/components/TrustFooter';
 import AudioPlayer from '@/components/AudioPlayer';
+import StickyActionBar from '@/components/StickyActionBar';
 import LiveCounter from '@/components/LiveCounter';
 import SupporterGallery, { type Supporter } from '@/components/SupporterGallery';
 import DailyLogs from '@/components/DailyLogs';
@@ -171,6 +172,7 @@ function HomeContent({
       <ExitIntentPopup />
 
       <AudioPlayer />
+      <StickyActionBar onSupportClick={scrollToDonate} />
 
       {showThankYou && (
         <ThankYouModal

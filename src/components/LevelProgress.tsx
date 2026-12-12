@@ -2,7 +2,7 @@
 
 import ProgressBar from './ProgressBar';
 import CountdownTimer from './CountdownTimer';
-import { PHASE_COLORS } from '@/lib/constants';
+import { LEVELS, PHASE_COLORS } from '@/lib/constants';
 import type { Level } from '@/lib/types';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
@@ -297,6 +297,104 @@ export default function LevelProgress({ level }: LevelProgressProps) {
               <CountdownTimer deadline={level.deadline} />
             </div>
           )}
+        </div>
+
+        {/* All 17 Levels Roadmap */}
+        <div style={{
+          marginTop: 20,
+          background: 'var(--navy-mid)',
+          borderRadius: 'var(--radius-lg)',
+          border: '1px solid rgba(255,255,255,0.08)',
+          padding: '20px 16px',
+        }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 8 }}>
+            <div>
+              <span className="mono" style={{ fontSize: 10, color: 'var(--gold)', textTransform: 'uppercase', letterSpacing: 1.5, display: 'block', marginBottom: 4 }}>
+                🗺️ Complete Mission Roadmap
+              </span>
+              <h4 style={{ fontFamily: 'var(--font-display)', fontSize: 18, color: 'white', margin: 0 }}>
+                All 17 Levels (₹100 se ₹50,00,000)
+              </h4>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {LEVELS.map((lvl) => {
+              const isCurrent = lvl.level_number === level.level_number;
+              const isDone = lvl.level_number < level.level_number;
+              const lvlColor = PHASE_COLORS[lvl.phase] || 'var(--gold)';
+
+              return (
+                <div
+                  key={lvl.level_number}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 10,
+                    padding: '10px 12px',
+                    borderRadius: 10,
+                    background: isCurrent ? 'rgba(255,213,79,0.1)' : 'rgba(255,255,255,0.02)',
+                    border: isCurrent ? '1px solid rgba(255,213,79,0.5)' : '1px solid rgba(255,255,255,0.06)',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: 1 }}>
+                    <span
+                      className="mono"
+                      style={{
+                        width: 28,
+                        height: 28,
+                        borderRadius: '50%',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: 11,
+                        fontWeight: 700,
+                        flexShrink: 0,
+                        background: isDone ? '#2E7D32' : isCurrent ? 'var(--gold)' : 'rgba(255,255,255,0.08)',
+                        color: isCurrent ? 'var(--navy)' : 'white',
+                      }}
+                    >
+                      {isDone ? '✓' : lvl.level_number}
+                    </span>
+
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                        <span style={{ fontFamily: 'var(--font-display)', fontSize: 13.5, fontWeight: 600, color: isCurrent ? 'var(--gold)' : 'white' }}>
+                          {lvl.name} ({lvl.hindi_name})
+                        </span>
+                        <span
+                          className="mono"
+                          style={{
+                            fontSize: 9,
+                            padding: '1px 6px',
+                            borderRadius: 9999,
+                            background: `${lvlColor}22`,
+                            color: lvlColor,
+                            textTransform: 'uppercase',
+                          }}
+                        >
+                          {lvl.phase}
+                        </span>
+                        {isCurrent && (
+                          <span className="mono" style={{ fontSize: 9, color: 'var(--gold)', fontWeight: 700 }}>
+                            ● ACTIVE
+                          </span>
+                        )}
+                      </div>
+                      <p style={{ fontSize: 11.5, color: 'rgba(255,255,255,0.55)', margin: '2px 0 0', lineHeight: 1.35 }}>
+                        {lvl.emotional_context}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mono" style={{ fontSize: 13, fontWeight: 700, color: isCurrent ? 'var(--gold)' : 'rgba(255,255,255,0.85)', whiteSpace: 'nowrap', flexShrink: 0 }}>
+                    ₹{lvl.target_amount.toLocaleString('en-IN')}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>
