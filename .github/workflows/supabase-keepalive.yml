@@ -1,0 +1,28 @@
+name: Keep Supabase Active
+
+on:
+  schedule:
+    # Run every 3 days at 06:00 UTC so Supabase free-tier never pauses due to 7-day inactivity
+    - cron: '0 6 */3 * *'
+  workflow_dispatch:
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping live app health endpoint (triggers Supabase query)
+        run: |
+          curl -fsSL --retry 3 --max-time 20 "https://premiumstorekathua.shop/donation/api/health" || echo "Health endpoint not ready yet"
+      - name: Direct Supabase ping (optional if secrets configured)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -n "$SUPABASE_URL" ] && [ -n "$SUPABASE_ANON_KEY" ]; then
+            curl -fsSL --retry 3 --max-time 20 \
+              -H "apikey: $SUPABASE_ANON_KEY" \
+              -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+              "$SUPABASE_URL/rest/v1/levels?select=id&limit=1"
+          else
+            echo "Direct Supabase secrets not set; relied on /donation/api/health ping."
+          fi
