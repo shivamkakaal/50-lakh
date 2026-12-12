@@ -23,7 +23,7 @@ interface Withdrawal {
 export default function TrustFooter() {
   const [withdrawals, setWithdrawals] = useState<Withdrawal[]>([]);
   const [totalWithdrawn, setTotalWithdrawn] = useState(0);
-  const [shareUrl, setShareUrl] = useState('https://mission-50-lakh.vercel.app/donation');
+  const [shareUrl, setShareUrl] = useState('https://www.premiumstorekathua.shop/donation');
   const TOTAL_LOAN = 5000000;
 
   useEffect(() => {
