@@ -7,6 +7,7 @@ import ScreenTwoDetails from '@/components/ScreenTwoDetails';
 import StickyActionBar from '@/components/StickyActionBar';
 import AudioPlayer from '@/components/AudioPlayer';
 import ThankYouModal from '@/components/ThankYouModal';
+import ExitIntentPopup from '@/components/ExitIntentPopup';
 import {
   LeftWallSidebar,
   RightInterestingSidebar,
@@ -40,6 +41,7 @@ function HomeContent({
   const [showThankYou, setShowThankYou] = useState(false);
   const [lastDonation, setLastDonation] = useState(0);
   const [lastTxnId, setLastTxnId] = useState<string | undefined>(undefined);
+  const [focusCustomSignal, setFocusCustomSignal] = useState(0);
 
   useEffect(() => {
     const channel = supabase
@@ -113,8 +115,15 @@ function HomeContent({
     }
   }, [searchParams]);
 
-  function scrollToDonate() {
-    document.getElementById('donate')?.scrollIntoView({ behavior: 'smooth' });
+  function scrollToCustomDonate() {
+    setFocusCustomSignal((n) => n + 1);
+    const el = document.getElementById('custom-amount-input');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => el.focus(), 350);
+    } else {
+      document.getElementById('donate')?.scrollIntoView({ behavior: 'smooth' });
+    }
   }
 
   return (
@@ -129,6 +138,7 @@ function HomeContent({
             totalCollected={totalCollected}
             totalSupporters={totalSupporters}
             level={currentLevel}
+            focusCustomSignal={focusCustomSignal}
           />
           <ScreenTwoDetails
             currentLevel={currentLevel}
@@ -149,7 +159,8 @@ function HomeContent({
       </div>
 
       <AudioPlayer />
-      <StickyActionBar onDonateClick={scrollToDonate} />
+      <StickyActionBar onDonateClick={scrollToCustomDonate} />
+      <ExitIntentPopup />
 
       {showThankYou && (
         <ThankYouModal

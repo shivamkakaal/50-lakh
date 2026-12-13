@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import ProgressBar from './ProgressBar';
 import CountdownTimer from './CountdownTimer';
 import {
@@ -21,18 +21,29 @@ interface ScreenOneDonateProps {
   totalCollected: number;
   totalSupporters: number;
   level: Level;
+  focusCustomSignal?: number;
 }
 
 export default function ScreenOneDonate({
   totalCollected,
   totalSupporters,
   level,
+  focusCustomSignal = 0,
 }: ScreenOneDonateProps) {
   const [selectedAmount, setSelectedAmount] = useState<number | null>(10);
   const [customAmount, setCustomAmount] = useState('');
   const [donorName, setDonorName] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const [upiCopied, setUpiCopied] = useState(false);
+
+  const customInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (focusCustomSignal > 0) {
+      setSelectedAmount(null);
+      setTimeout(() => customInputRef.current?.focus(), 200);
+    }
+  }, [focusCustomSignal]);
 
   // Compulsory UTR claim state
   const [showUtrForm, setShowUtrForm] = useState(false);
@@ -356,6 +367,8 @@ export default function ScreenOneDonate({
                 Custom ₹
               </span>
               <input
+                id="custom-amount-input"
+                ref={customInputRef}
                 type="text"
                 inputMode="numeric"
                 placeholder="₹ Amount"

@@ -47,13 +47,13 @@ export default function StickyActionBar({ onDonateClick }: StickyActionBarProps)
           className="btn btn-gold"
           style={{
             padding: '11px 12px',
-            fontSize: 13,
+            fontSize: 13.5,
             borderRadius: 10,
             width: '100%',
             whiteSpace: 'nowrap',
           }}
         >
-          ₹1 bhi chalega — Donate
+          💛 Donate
         </button>
 
         <button
