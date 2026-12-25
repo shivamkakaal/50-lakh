@@ -12,6 +12,7 @@ import {
   WHATSAPP_DISPLAY,
   getWhatsAppUrl,
 } from '@/lib/constants';
+import { formatIstShortDate, MISSION_END_ISO, getLevelSchedule } from '@/lib/level-schedule';
 import type { Level } from '@/lib/types';
 
 interface ScreenTwoDetailsProps {
@@ -179,35 +180,45 @@ export default function ScreenTwoDetails({
             padding: '14px 16px',
           }}
         >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>
             <span className="mono" style={{ fontSize: 10.5, color: 'var(--gold)', letterSpacing: 1.5, textTransform: 'uppercase' }}>
-              🗺️ 17 Levels (₹100 se ₹50,00,000)
+              🗺️ 17 Levels (Mission End: {formatIstShortDate(MISSION_END_ISO)})
             </span>
             <span className="mono" style={{ fontSize: 11, color: '#68D391' }}>
-              L1: ₹{totalCollected}/₹100
+              L{currentLevel.level_number}: ₹{Number(currentLevel.collected_amount || 0).toLocaleString('en-IN')}/₹{Number(currentLevel.target_amount).toLocaleString('en-IN')}
             </span>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(135px, 1fr))', gap: 6 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(145px, 1fr))', gap: 6 }}>
             {LEVELS.map((lvl) => {
               const isActive = lvl.level_number === currentLevel.level_number;
               const isDone = lvl.level_number < currentLevel.level_number;
+              const sched = getLevelSchedule(lvl.level_number);
               return (
                 <div
                   key={lvl.level_number}
                   style={{
                     padding: '7px 9px',
                     borderRadius: 8,
-                    background: isActive ? 'rgba(255,213,79,0.12)' : 'rgba(255,255,255,0.02)',
-                    border: isActive ? '1px solid rgba(255,213,79,0.5)' : '1px solid rgba(255,255,255,0.06)',
+                    background: isActive
+                      ? 'rgba(255,213,79,0.12)'
+                      : isDone
+                      ? 'rgba(72,187,120,0.08)'
+                      : 'rgba(255,255,255,0.02)',
+                    border: isActive
+                      ? '1px solid rgba(255,213,79,0.5)'
+                      : isDone
+                      ? '1px solid rgba(72,187,120,0.35)'
+                      : '1px solid rgba(255,255,255,0.06)',
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
                     gap: 6,
                   }}
                 >
-                  <span style={{ fontSize: 11.5, color: isActive ? 'var(--gold)' : 'rgba(255,255,255,0.85)', fontWeight: isActive ? 700 : 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <span style={{ fontSize: 11.5, color: isActive ? 'var(--gold)' : isDone ? '#68D391' : 'rgba(255,255,255,0.85)', fontWeight: isActive ? 700 : 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {isDone ? '✓' : `L${lvl.level_number}`} {lvl.name}
+                    <span style={{ opacity: 0.6, fontSize: 10 }}> ({sched.durationDays}d)</span>
                   </span>
                   <span className="mono" style={{ fontSize: 10.5, color: isActive ? 'var(--gold)' : 'rgba(255,255,255,0.55)', flexShrink: 0 }}>
                     ₹{lvl.target_amount >= 100000 ? `${lvl.target_amount / 100000}L` : lvl.target_amount >= 1000 ? `${lvl.target_amount / 1000}K` : lvl.target_amount}

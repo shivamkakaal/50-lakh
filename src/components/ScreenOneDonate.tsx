@@ -15,6 +15,7 @@ import {
   INSTAGRAM_HANDLES,
   getWhatsAppUrl,
 } from '@/lib/constants';
+import { MISSION_TOTAL_DAYS, getLevelTimingSummary } from '@/lib/level-schedule';
 import type { Level } from '@/lib/types';
 
 interface ScreenOneDonateProps {
@@ -22,6 +23,7 @@ interface ScreenOneDonateProps {
   totalSupporters: number;
   level: Level;
   focusCustomSignal?: number;
+  onLevelExpire?: () => void;
 }
 
 export default function ScreenOneDonate({
@@ -29,6 +31,7 @@ export default function ScreenOneDonate({
   totalSupporters,
   level,
   focusCustomSignal = 0,
+  onLevelExpire,
 }: ScreenOneDonateProps) {
   const [selectedAmount, setSelectedAmount] = useState<number | null>(10);
   const [customAmount, setCustomAmount] = useState('');
@@ -55,6 +58,13 @@ export default function ScreenOneDonate({
   const activeAmount = selectedAmount || (customAmount ? parseInt(customAmount, 10) : null);
   const mainInstagram = INSTAGRAM_HANDLES[0];
   const levelCollected = Math.max(Number(level.collected_amount || 0), level.level_number === 1 ? totalCollected : 0);
+  const [timing, setTiming] = useState(() => getLevelTimingSummary(level));
+
+  useEffect(() => {
+    setTiming(getLevelTimingSummary(level));
+    const timer = setInterval(() => setTiming(getLevelTimingSummary(level)), 60_000);
+    return () => clearInterval(timer);
+  }, [level]);
 
   function handleCopyUpi() {
     navigator.clipboard.writeText(UPI_ID);
@@ -215,6 +225,9 @@ export default function ScreenOneDonate({
               <strong style={{ color: 'var(--gold)' }}>
                 ₹{levelCollected.toLocaleString('en-IN')}/₹{Number(level.target_amount).toLocaleString('en-IN')}
               </strong>
+              <span style={{ color: 'rgba(255,255,255,0.45)', fontSize: 10 }}>
+                {' '}· {timing.durationDays}d target
+              </span>
             </span>
             <span className="mono" style={{ fontSize: 11, color: '#68D391' }}>
               Total: ₹{totalCollected.toLocaleString('en-IN')}
@@ -224,11 +237,65 @@ export default function ScreenOneDonate({
           <ProgressBar current={totalCollected} total={TOTAL_GOAL} minLabel="₹1" height={11} />
 
           <div style={{ marginTop: 10, paddingTop: 8, borderTop: '1px solid rgba(255,255,255,0.06)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-            <span className="mono" style={{ fontSize: 10.5, color: 'rgba(255,255,255,0.5)' }}>
-              ⏰ Level 1 Deadline (13 Dec):
+            <span className="mono" style={{ fontSize: 10.5, color: 'rgba(255,255,255,0.65)' }}>
+              ⏱️ Level {level.level_number} Timer ({timing.currentDeadlineLabel}):
             </span>
             <div style={{ transform: 'scale(0.8)', transformOrigin: 'right center' }}>
-              <CountdownTimer deadline={level.deadline} />
+              <CountdownTimer deadline={level.deadline} onExpire={onLevelExpire} />
+            </div>
+          </div>
+
+          {/* Original Deadline vs Delay vs Current Level Window & Fixed Mission Total */}
+          <div
+            style={{
+              marginTop: 8,
+              padding: '8px 10px',
+              borderRadius: 8,
+              background: 'rgba(255,255,255,0.03)',
+              border: '1px solid rgba(255,255,255,0.08)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 4,
+              fontSize: 11,
+              lineHeight: 1.4,
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+              <span style={{ color: 'rgba(255,255,255,0.72)' }}>
+                🎯 Original Target: <strong style={{ color: 'white' }}>{timing.plannedDateLabel}</strong>
+              </span>
+              <span
+                className="mono"
+                style={{
+                  fontSize: 10,
+                  fontWeight: 700,
+                  padding: '2px 7px',
+                  borderRadius: 9999,
+                  background: timing.isBehind ? 'rgba(245, 101, 101, 0.16)' : 'rgba(72, 187, 120, 0.16)',
+                  color: timing.isBehind ? '#FC8181' : '#68D391',
+                  border: timing.isBehind ? '1px solid rgba(245,101,101,0.35)' : '1px solid rgba(72,187,120,0.35)',
+                }}
+              >
+                {timing.isBehind ? `⚠️ ${timing.delayBadgeText}` : `✅ ${timing.delayBadgeText}`}
+              </span>
+            </div>
+
+            <div style={{ color: 'rgba(255,255,255,0.82)' }}>
+              🚀 Level {level.level_number} abhi <strong style={{ color: 'var(--gold)' }}>{timing.startedDateLabel}</strong> ko start hua — isko{' '}
+              <strong style={{ color: 'var(--gold)' }}>{timing.durationDays} din</strong> ({timing.currentDeadlineLabel} tak) mein complete karna hai.
+            </div>
+
+            <div
+              className="mono"
+              style={{
+                fontSize: 10.5,
+                color: '#90CDF4',
+                borderTop: '1px dashed rgba(255,255,255,0.08)',
+                paddingTop: 4,
+              }}
+            >
+              🏁 Total Mission Fixed Deadline: <strong>{timing.missionEndDateLabel}</strong> ({MISSION_TOTAL_DAYS} Din / ~6.5 Mahine Fixed ·{' '}
+              <strong>{timing.missionDaysRemaining} din baaki</strong>)
             </div>
           </div>
         </div>

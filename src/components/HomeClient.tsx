@@ -14,7 +14,6 @@ import {
   type WallSupporter,
 } from '@/components/SidePanels';
 import { supabase, fetchCurrentLevel } from '@/lib/supabase';
-import { LEVEL_1_DEADLINE } from '@/lib/constants';
 import { parseMessageAndProof } from '@/lib/proof';
 import type { ActivityFeedItem, Level } from '@/lib/types';
 
@@ -93,14 +92,7 @@ function HomeContent({
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'levels' }, async () => {
         const updatedLevel = await fetchCurrentLevel();
         if (updatedLevel) {
-          const typedLevel = updatedLevel as Level;
-          if (
-            typedLevel.level_number === 1 &&
-            new Date(typedLevel.deadline).getTime() < new Date('2026-12-12T00:00:00+05:30').getTime()
-          ) {
-            typedLevel.deadline = LEVEL_1_DEADLINE;
-          }
-          setCurrentLevel(typedLevel);
+          setCurrentLevel(updatedLevel as Level);
         }
       })
       .subscribe();
@@ -130,6 +122,18 @@ function HomeContent({
     }
   }, [searchParams]);
 
+  async function handleLevelExpire() {
+    try {
+      const res = await fetch('/donation/api/levels/check', { method: 'POST' });
+      const data = await res.json();
+      if (res.ok && data.level) {
+        setCurrentLevel(data.level as Level);
+      }
+    } catch {
+      // Non-blocking fallback
+    }
+  }
+
   function scrollToCustomDonate() {
     setFocusCustomSignal((n) => n + 1);
     const el = document.getElementById('custom-amount-input');
@@ -154,6 +158,7 @@ function HomeContent({
             totalSupporters={totalSupporters}
             level={currentLevel}
             focusCustomSignal={focusCustomSignal}
+            onLevelExpire={handleLevelExpire}
           />
           <ScreenTwoDetails
             currentLevel={currentLevel}

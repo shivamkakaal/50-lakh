@@ -2,7 +2,6 @@ import HomeClient from '@/components/HomeClient';
 import { getSupabaseAdmin } from '@/lib/supabase-admin';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import {
-  LEVEL_1_DEADLINE,
   MOCK_ACTIVITY_FEED,
   MOCK_CURRENT_LEVEL,
   MOCK_TOTAL_COLLECTED,
@@ -11,6 +10,7 @@ import {
 import type { ActivityFeedItem, Level } from '@/lib/types';
 import type { WallSupporter } from '@/components/SidePanels';
 import { parseMessageAndProof } from '@/lib/proof';
+import { syncExpiredActiveLevel } from '@/lib/level-lifecycle';
 
 export const dynamic = 'force-dynamic';
 
@@ -62,13 +62,8 @@ async function loadServerData() {
 
     const [levelRes, donationsRes, feedRes] = results;
 
-    let level = (levelRes.data as Level | null) || MOCK_CURRENT_LEVEL;
-    if (
-      level.level_number === 1 &&
-      new Date(level.deadline).getTime() < new Date('2026-12-12T00:00:00+05:30').getTime()
-    ) {
-      level = { ...level, deadline: LEVEL_1_DEADLINE };
-    }
+    const syncedLevel = await syncExpiredActiveLevel(db);
+    const level = syncedLevel || (levelRes.data as Level | null) || MOCK_CURRENT_LEVEL;
 
     const allDonations = donationsRes.data || [];
     const successful = allDonations.filter((d) => !d.state || d.state === 'success');

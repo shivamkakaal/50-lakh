@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase-admin';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { encodeMessageWithProof } from '@/lib/proof';
+import { advanceLevelIfTargetMet } from '@/lib/level-lifecycle';
 
 /**
  * Authenticated Admin API to manually add a direct QR / cash / bank payment.
@@ -116,6 +117,7 @@ export async function POST(req: Request) {
             .from('levels')
             .update({ collected_amount: Number(lvl.collected_amount || 0) + amount })
             .eq('id', levelId);
+          await advanceLevelIfTargetMet(db, levelId);
         }
       }
     }

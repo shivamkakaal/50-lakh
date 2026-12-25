@@ -14,6 +14,8 @@ export interface Level {
   phase: LevelPhase;
   emotional_context: string;
   sponsor_donor_id?: string;
+  created_at?: string;
+  updated_at?: string;
 }
 
 // ─── Donation Types ───

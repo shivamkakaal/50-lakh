@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { getSupabaseAdmin } from '@/lib/supabase-admin';
 import { verifyPhonePeOrder, isAllowedReturnUrl } from '@/lib/phonepe-gateway';
+import { advanceLevelIfTargetMet } from '@/lib/level-lifecycle';
 
 export async function GET(req: Request) {
   return handleCallback(req);
@@ -92,6 +93,7 @@ async function handleCallback(req: Request) {
                   .from('levels')
                   .update({ collected_amount: Number(lvl.collected_amount || 0) + amount })
                   .eq('id', donation.level_id);
+                await advanceLevelIfTargetMet(db, donation.level_id);
               }
             }
           }
