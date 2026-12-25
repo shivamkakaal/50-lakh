@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 
 export default function AdminDashboard() {
@@ -54,8 +55,15 @@ export default function AdminDashboard() {
 
   return (
     <div>
-      <h1 style={{ fontFamily: 'var(--font-display)', color: 'var(--navy)', marginBottom: '8px' }}>Dashboard Overview</h1>
-      <p style={{ color: 'var(--text-muted)', marginBottom: '32px' }}>Real-time metrics for Mission 50 Lakh</p>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '28px' }}>
+        <div>
+          <h1 style={{ fontFamily: 'var(--font-display)', color: 'var(--navy)', marginBottom: '6px' }}>Dashboard Overview</h1>
+          <p style={{ color: 'var(--text-muted)', margin: 0 }}>Real-time metrics for Mission 50 Lakh</p>
+        </div>
+        <Link href="/admin/donations" className="btn btn-gold" style={{ padding: '10px 18px', fontSize: '13.5px', borderRadius: '8px' }}>
+          ➕ Add Direct QR Payment
+        </Link>
+      </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '20px' }}>
         

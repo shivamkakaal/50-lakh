@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { getWhatsAppUrl, CREATOR_NAME, CREATOR_BUSINESS, CREATOR_LOCATION } from '@/lib/constants';
+import { parseMessageAndProof } from '@/lib/proof';
 import type { ActivityFeedItem, Level } from '@/lib/types';
 
 export interface WallSupporter {
@@ -105,11 +106,15 @@ export function WallOfSupportCard({
                     ₹{Number(s.amount).toLocaleString('en-IN')}
                   </span>
                 </div>
-                {(s.profession || (s.message && s.message !== 'Supporter')) && (
-                  <p style={{ fontSize: 11, color: 'rgba(255,255,255,0.6)', margin: '2px 0 0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {s.profession ? `${s.profession} · ` : ''}{s.message}
-                  </p>
-                )}
+                {(() => {
+                  const cleanMsg = parseMessageAndProof(s.message).text;
+                  if (!s.profession && (!cleanMsg || cleanMsg === 'Supporter')) return null;
+                  return (
+                    <p style={{ fontSize: 11, color: 'rgba(255,255,255,0.6)', margin: '2px 0 0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {s.profession ? `${s.profession} · ` : ''}{cleanMsg}
+                    </p>
+                  );
+                })()}
               </div>
             </div>
           );

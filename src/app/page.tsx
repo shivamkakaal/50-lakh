@@ -10,6 +10,7 @@ import {
 } from '@/lib/constants';
 import type { ActivityFeedItem, Level } from '@/lib/types';
 import type { WallSupporter } from '@/components/SidePanels';
+import { parseMessageAndProof } from '@/lib/proof';
 
 export const dynamic = 'force-dynamic';
 
@@ -74,17 +75,19 @@ async function loadServerData() {
     const totalCollected = successful.reduce((sum, d) => sum + Number(d.amount), 0);
     const totalSupporters = successful.length;
 
-    const supporters: WallSupporter[] = successful
-      .filter((d) => d.is_public !== false)
-      .map((d) => ({
+    const supporters: WallSupporter[] = successful.map((d) => {
+      const { text } = parseMessageAndProof(d.message);
+      const isAnon = d.is_public === false;
+      return {
         id: d.id,
-        name: d.name,
+        name: isAnon ? 'Anonymous Supporter' : d.name,
         amount: Number(d.amount),
-        selfie_url: d.selfie_url,
+        selfie_url: isAnon ? null : d.selfie_url,
         profession: d.profession,
-        message: d.message,
+        message: text || null,
         created_at: d.created_at,
-      }));
+      };
+    });
 
     return {
       level,

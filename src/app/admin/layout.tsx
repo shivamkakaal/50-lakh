@@ -49,31 +49,33 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   // Admin Panel Layout
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--off-white)' }}>
-      {/* Sidebar */}
-      <aside style={{ width: '250px', background: 'var(--navy)', color: 'white', padding: '24px 0', borderRight: '1px solid var(--border)', flexShrink: 0 }}>
-        <div style={{ padding: '0 24px', marginBottom: '40px' }}>
-          <h2 style={{ fontFamily: 'var(--font-display)', color: 'var(--gold)', fontSize: '20px', margin: 0 }}>Mission Admin</h2>
-          <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '1px' }}>Control Panel</span>
+    <div className="admin-shell">
+      {/* Sidebar / Mobile Top Nav */}
+      <aside className="admin-sidebar">
+        <div>
+          <div style={{ padding: '0 8px', marginBottom: '16px' }}>
+            <h2 style={{ fontFamily: 'var(--font-display)', color: 'var(--gold)', fontSize: '20px', margin: 0 }}>Mission Admin</h2>
+            <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.45)', textTransform: 'uppercase', letterSpacing: '1px' }}>Control Panel</span>
+          </div>
+
+          <nav className="admin-nav">
+            <NavLink href="/admin" active={pathname === '/admin'}>Dashboard</NavLink>
+            <NavLink href="/admin/donations" active={pathname === '/admin/donations'}>Donations &amp; QR</NavLink>
+            <NavLink href="/admin/levels" active={pathname === '/admin/levels'}>Levels</NavLink>
+            <NavLink href="/admin/withdrawals" active={pathname === '/admin/withdrawals'}>Withdrawals</NavLink>
+            <NavLink href="/admin/log" active={pathname === '/admin/log'}>Daily Log</NavLink>
+          </nav>
         </div>
 
-        <nav style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '0 12px' }}>
-          <NavLink href="/admin" active={pathname === '/admin'}>Dashboard</NavLink>
-          <NavLink href="/admin/donations" active={pathname === '/admin/donations'}>Donations</NavLink>
-          <NavLink href="/admin/levels" active={pathname === '/admin/levels'}>Level Management</NavLink>
-          <NavLink href="/admin/withdrawals" active={pathname === '/admin/withdrawals'}>Withdrawals</NavLink>
-          <NavLink href="/admin/log" active={pathname === '/admin/log'}>Daily Log</NavLink>
-        </nav>
-
-        <div style={{ position: 'absolute', bottom: '24px', left: '24px' }}>
-          <button onClick={() => supabase.auth.signOut()} style={{ background: 'transparent', border: 'none', color: '#E53E3E', cursor: 'pointer', fontSize: '14px', padding: '8px 0' }}>
+        <div style={{ padding: '0 8px' }}>
+          <button onClick={() => supabase.auth.signOut()} style={{ background: 'transparent', border: 'none', color: '#FC8181', cursor: 'pointer', fontSize: '13px', padding: '6px 0', fontWeight: 600 }}>
             Sign Out
           </button>
         </div>
       </aside>
 
       {/* Main Content */}
-      <main style={{ flex: 1, padding: '40px', overflowY: 'auto' }}>
+      <main className="admin-main">
         {children}
       </main>
     </div>

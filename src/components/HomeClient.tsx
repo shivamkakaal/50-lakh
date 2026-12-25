@@ -15,6 +15,7 @@ import {
 } from '@/components/SidePanels';
 import { supabase, fetchCurrentLevel } from '@/lib/supabase';
 import { LEVEL_1_DEADLINE } from '@/lib/constants';
+import { parseMessageAndProof } from '@/lib/proof';
 import type { ActivityFeedItem, Level } from '@/lib/types';
 
 interface HomeClientProps {
@@ -47,28 +48,42 @@ function HomeContent({
     const channel = supabase
       .channel('public_updates')
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'donations' }, (payload) => {
-        const d = payload.new as WallSupporter & { state?: string };
-        if (d.state === 'success') {
-          setTotalCollected((prev) => prev + Number(d.amount));
+        const raw = payload.new as WallSupporter & { state?: string; is_public?: boolean };
+        if (raw.state === 'success') {
+          const isAnon = raw.is_public === false;
+          const sanitized: WallSupporter = {
+            ...raw,
+            name: isAnon ? 'Anonymous Supporter' : raw.name,
+            selfie_url: isAnon ? null : raw.selfie_url,
+            message: parseMessageAndProof(raw.message).text || null,
+          };
+          setTotalCollected((prev) => prev + Number(raw.amount));
           setTotalSupporters((prev) => prev + 1);
           setCurrentLevel((prev) => ({
             ...prev,
-            collected_amount: Number(prev.collected_amount) + Number(d.amount),
+            collected_amount: Number(prev.collected_amount) + Number(raw.amount),
           }));
-          setSupporters((prev) => (prev.some((x) => x.id === d.id) ? prev : [d, ...prev]));
+          setSupporters((prev) => (prev.some((x) => x.id === sanitized.id) ? prev : [sanitized, ...prev]));
         }
       })
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'donations' }, (payload) => {
-        const d = payload.new as WallSupporter & { state?: string };
+        const raw = payload.new as WallSupporter & { state?: string; is_public?: boolean };
         const oldRow = payload.old as { state?: string };
-        if (d.state === 'success' && oldRow?.state !== 'success') {
-          setTotalCollected((prev) => prev + Number(d.amount));
+        if (raw.state === 'success' && oldRow?.state !== 'success') {
+          const isAnon = raw.is_public === false;
+          const sanitized: WallSupporter = {
+            ...raw,
+            name: isAnon ? 'Anonymous Supporter' : raw.name,
+            selfie_url: isAnon ? null : raw.selfie_url,
+            message: parseMessageAndProof(raw.message).text || null,
+          };
+          setTotalCollected((prev) => prev + Number(raw.amount));
           setTotalSupporters((prev) => prev + 1);
           setCurrentLevel((prev) => ({
             ...prev,
-            collected_amount: Number(prev.collected_amount) + Number(d.amount),
+            collected_amount: Number(prev.collected_amount) + Number(raw.amount),
           }));
-          setSupporters((prev) => (prev.some((x) => x.id === d.id) ? prev : [d, ...prev]));
+          setSupporters((prev) => (prev.some((x) => x.id === sanitized.id) ? prev : [sanitized, ...prev]));
         }
       })
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'activity_feed' }, (payload) => {

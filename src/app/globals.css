@@ -785,6 +785,61 @@ body.failed-state {
   }
 }
 
+/* ═══════════════ RESPONSIVE ADMIN PANEL ═══════════════ */
+.admin-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--off-white);
+}
+
+.admin-sidebar {
+  width: 100%;
+  background: var(--navy);
+  color: white;
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-nav {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.admin-main {
+  flex: 1;
+  padding: 16px;
+  overflow-x: hidden;
+}
+
+@media (min-width: 768px) {
+  .admin-shell {
+    flex-direction: row;
+  }
+
+  .admin-sidebar {
+    width: 240px;
+    flex-shrink: 0;
+    padding: 24px 12px;
+    border-bottom: none;
+    border-right: 1px solid var(--border);
+    justify-content: space-between;
+  }
+
+  .admin-nav {
+    flex-direction: column;
+  }
+
+  .admin-main {
+    padding: 36px;
+  }
+}
+
 /* ─── Scrollbar ─── */
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: var(--navy); }

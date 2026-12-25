@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
+import { parseMessageAndProof } from '@/lib/proof';
 import Link from 'next/link';
 
 interface Donation {
@@ -12,6 +13,7 @@ interface Donation {
   upi_transaction_id: string;
   is_public: boolean;
   state?: string;
+  message?: string | null;
 }
 
 interface Withdrawal {
@@ -44,7 +46,7 @@ export default function LedgerPage() {
         const [donRes, withRes] = await Promise.all([
           supabase
             .from('donations')
-            .select('id, amount, name, created_at, upi_transaction_id, is_public, state')
+            .select('id, amount, name, created_at, upi_transaction_id, is_public, state, message')
             .order('created_at', { ascending: false }),
           supabase
             .from('withdrawals')
@@ -467,19 +469,45 @@ export default function LedgerPage() {
 
                       {/* Kahan use hua */}
                       <td style={{ padding: '14px 16px', color: 'rgba(255,255,255,0.8)', fontSize: '13px' }}>
-                        <span
-                          style={{
-                            display: 'inline-block',
-                            background: 'rgba(72,187,120,0.12)',
-                            border: '1px solid rgba(72,187,120,0.3)',
-                            color: '#68D391',
-                            padding: '4px 10px',
-                            borderRadius: '9999px',
-                            fontSize: '12px',
-                          }}
-                        >
-                          {totalWithdrawn > 0 ? latestUsagePurpose : 'Loan ki kist (EMI) / Mission Fund'}
-                        </span>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
+                          <span
+                            style={{
+                              display: 'inline-block',
+                              background: 'rgba(72,187,120,0.12)',
+                              border: '1px solid rgba(72,187,120,0.3)',
+                              color: '#68D391',
+                              padding: '4px 10px',
+                              borderRadius: '9999px',
+                              fontSize: '12px',
+                            }}
+                          >
+                            {totalWithdrawn > 0 ? latestUsagePurpose : 'Loan ki kist (EMI) / Mission Fund'}
+                          </span>
+                          {(() => {
+                            const { proofUrl } = parseMessageAndProof(don.message);
+                            if (!proofUrl) return null;
+                            return (
+                              <a
+                                href={proofUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                style={{
+                                  display: 'inline-block',
+                                  background: 'rgba(212,175,55,0.14)',
+                                  border: '1px solid rgba(212,175,55,0.4)',
+                                  color: 'var(--gold)',
+                                  padding: '3px 9px',
+                                  borderRadius: '9999px',
+                                  fontSize: '11px',
+                                  textDecoration: 'none',
+                                  fontWeight: 600,
+                                }}
+                              >
+                                🧾 Proof
+                              </a>
+                            );
+                          })()}
+                        </div>
                       </td>
                     </tr>
                   ))}
